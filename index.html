@@ -613,6 +613,14 @@
         border:1px solid var(--line); border-radius:4px; padding:9px 11px; min-height:3.2em;
       }
       .vi-out .dim{ color:var(--ink-faint); }
+      .vi-feed{
+        margin-top:12px; font-family:var(--mono); font-size:10.5px; line-height:1.65; color:var(--ink-dim);
+        border:1px dashed var(--line); border-radius:4px; padding:8px 11px;
+      }
+      .vi-feed b{ color:var(--ink); letter-spacing:.08em; }
+      .vi-feed .vf-list{ display:flex; flex-wrap:wrap; gap:3px 12px; margin-top:5px; }
+      .vi-feed .vf-item{ white-space:nowrap; color:var(--ink); font-weight:600; }
+      .vi-feed .vf-item i{ display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; }
       .vi-open{
         margin-top:auto; padding-top:14px;
       }
@@ -1186,6 +1194,7 @@
           <h3 id="vi-title">The Corpus — Particle Brain</h3>
           <p class="vi-desc" id="vi-desc"></p>
           <div class="vi-stats" id="vi-stats"></div>
+          <div class="vi-feed" id="vi-feed"><b>FIELD FEED</b> — checking the desk's feeds…</div>
           <button class="mc-allbtn" id="mc-showall" type="button"><span class="rbow" aria-hidden="true"></span>Show all spaces</button>
           <div class="mc-group">
             <div class="mc-glabel">Anatomy <span>mindsight</span></div>
@@ -1302,6 +1311,7 @@
             <div class="mc-btnrow" id="mc-viewtoggles">
               <button class="mc-btn" type="button" data-view="regions" aria-pressed="false">Region rings</button>
               <button class="mc-btn" type="button" data-view="body" aria-pressed="true">Body · spine</button>
+              <button class="mc-btn" type="button" data-view="bloom" aria-pressed="true">Bloom</button>
             </div>
           </div>
           <div class="mc-group">
@@ -2023,12 +2033,28 @@
             priceState = { mode: (Date.now() - t.getTime() <= STALE_MS) ? "live" : "stale", time: t };
             setFeedNote();
             renderBoardViz(); renderTiles();
+            /* the snapshot drives the Board cluster: quoted games and
+               the biggest model-vs-market gap set how hard it burns */
+            var quoted = 0, maxE = 0;
+            GAMES.forEach(function(g2){
+              var e2 = edgeOf(g2);
+              if (g2.mkt != null) quoted++;
+              if (e2 != null) maxE = Math.max(maxE, Math.abs(e2));
+            });
+            if (typeof corpusFeed === "function")
+              corpusFeed(0, priceState.mode === "live" ? Math.min(1, 0.55 + maxE * 2.4) : 0.32,
+                priceState.mode === "live"
+                  ? "Kalshi snapshot live · " + quoted + "/11 games quoted · biggest gap " + signedPts(maxE) + " pts"
+                  : "Kalshi snapshot stale · last good prices as of " + fmtClock(priceState.time),
+                priceState.mode === "live");
           })
           .catch(function(){
             /* Snapshot missing or unreadable: keep the last good prices and say so.
                A previously-live board degrades to STALE, never to invented numbers. */
             if (priceState.mode === "live") priceState.mode = "stale";
             setFeedNote();
+            if (typeof corpusFeed === "function")
+              corpusFeed(0, 0.28, "Kalshi snapshot unreachable — the Board cluster runs on last good prices", false);
           });
       }
 
@@ -2048,11 +2074,29 @@
           b.className = "badge paper"; b.textContent = "LANE LIVE";
           document.getElementById("plugg-stamp").textContent = "Lane updated " + etDayTime(d.updated_at) + " · fetched " + etTime(new Date()) + ".";
           document.getElementById("lane-fresh").innerHTML = 'lanes: <span class="ok">checked ' + etTime(new Date()) + '</span>';
+          /* the lane file drives the PLUGG cluster: its scored count
+             becomes the cluster's record count (the Columns form and
+             every readout follow), and its win rate sets the burn */
+          if (typeof d.scored === "number" && typeof corpusFeed === "function"){
+            PLUGG_LIVE = { scored: d.scored, won: d.won, lost: d.lost, brier: d.brier, wr: d.win_rate };
+            if (d.scored !== CORPUS_CLUSTERS[3].records){
+              CORPUS_CLUSTERS[3].records = d.scored;
+              if (typeof MODELS !== "undefined")
+                for (var mi2 = 0; mi2 < MODELS.length; mi2++)
+                  if (MODELS[mi2].type === "corpus") corpusLayout(MODELS[mi2]);
+              var fc = document.querySelector('.folder-row[data-ci="3"] .fcount');
+              if (fc) fc.textContent = d.scored;
+            }
+            corpusFeed(3, 0.35 + (typeof d.win_rate === "number" ? d.win_rate * 0.55 : 0.30),
+              "Kalshi lane live · " + d.scored + " scored · updated " + etDayTime(d.updated_at), true);
+          }
         }).catch(function(){
           var b = document.getElementById("plugg-badge");
           b.className = "badge stale"; b.textContent = "FETCH FAILED";
           document.getElementById("plugg-stamp").textContent = "Lane fetch failed — showing the last published numbers from Dec 2, 8:27 PM ET.";
           document.getElementById("lane-fresh").innerHTML = 'lanes: <span class="bad">fetch failed — last good numbers shown</span>';
+          if (typeof corpusFeed === "function")
+            corpusFeed(3, 0.30, "Kalshi lane fetch failed — PLUGG runs on its published record", false);
         });
       }
       /* Hummingbot P&L line: cumulative closed round-trip P&L from the lane file (fallback = Oct 26 published series). */
@@ -2088,6 +2132,13 @@
             d.trades_detail.forEach(function(t){ if (typeof t.pnl_usdt === "number") cum.push(cum[cum.length-1] + t.pnl_usdt); });
             if (cum.length > 2) drawSpark(cum);
           }
+          /* the lane file was read — but the lane itself is flat
+             since Oct 26, so its cluster stays slow and dim on
+             purpose: the field shows staleness, it doesn't hide it */
+          if (typeof d.trades === "number")
+            HB_LIVE = { trades: d.trades, net: typeof d.net_pnl_usdt === "number" ? d.net_pnl_usdt : -0.34, rt: typeof d.round_trips === "number" ? d.round_trips : 13 };
+          if (typeof corpusFeed === "function")
+            corpusFeed(4, 0.18, "lane file read · the lane itself is stale — last fill Oct 26", false);
         }).catch(function(){ /* keep baked Oct 26 numbers; panel already labeled stale */ });
       }
 
@@ -2127,6 +2178,9 @@
         document.getElementById("crew-upd-" + i).textContent = upd;
       }
       function crewNoFeed(reason){
+        CREW_LIVE = null;
+        if (typeof corpusFeed === "function")
+          corpusFeed(5, 0.22, "crew feed not published yet — the Crew cluster idles", false);
         var badge = document.getElementById("crew-badge");
         badge.className = "badge stale"; badge.textContent = "NO FEED YET";
         document.getElementById("crew-stamp").textContent = "crew feed: " + reason;
@@ -2177,9 +2231,11 @@
           badge.className = "badge paper"; badge.textContent = "FEED LIVE";
           document.getElementById("crew-stamp").textContent =
             "crew feed: " + (feedTs ? "published " + etDayTime(feedTs) + " · " : "") + "fetched " + etTime(new Date());
+          var liveSeats = [], working = 0;
           for (var i = 0; i < 4; i++){
             var m = matchCrewSeat(members, i);
             if (!m){
+              liveSeats[i] = { label:"NO FEED YET", task:"The crew feed is up, but it names no entry for this seat yet." };
               setCrewSeat(i,
                 { cls:"st-nofeed", label:"NO FEED YET" },
                 "The crew feed is up, but it names no entry for this seat yet.",
@@ -2207,7 +2263,15 @@
             setCrewSeat(i, st, taskShort, taskFull,
               output || "No output published yet.",
               upd ? etDayTime(upd) : "—");
+            if (st.cls === "st-working") working++;
+            liveSeats[i] = { label: st.label, task: taskShort };
           }
+          /* the crew feed drives its cluster: seats actually working
+             are what make it burn — an idle crew reads idle */
+          CREW_LIVE = liveSeats;
+          if (typeof corpusFeed === "function")
+            corpusFeed(5, 0.25 + 0.65 * (working / 4),
+              "crew feed live · " + working + " of 4 seats working" + (feedTs ? " · published " + etDayTime(feedTs) : ""), true);
         }).catch(function(){
           /* Feed not published yet (or unreachable): say so plainly, invent nothing. */
           crewNoFeed("not published yet — futures_crew_state.json isn't on the scoreboard · checked " + etTime(new Date()));
@@ -2268,6 +2332,35 @@
         { name:"The Crew", short:"CREW", col:[129,140,248], notes:4, records:4, cat:"crew", center:[-0.56,0.06,-0.10] },
         { name:"Ideas Board", short:"IDEAS", col:[244,114,182], notes:6, records:6, cat:"crew", center:[-0.34,0.40,0.06] }
       ];
+      /* ---------- live feed state: the field is DRIVEN, not decorated ----------
+         Every cluster carries an activity level (0..1) and the source
+         that set it. The page's own fetchers — the Kalshi price
+         snapshot, the PLUGG lane file, the Hummingbot lane file and
+         the crew feed, all refetched every 60s — push into this table
+         through corpusFeed(), and drawCorpus eases every field toward
+         it: an active cluster pulls tighter, pulses faster, glows
+         harder and throws more hotspots; a stale one slows, loosens
+         and dims. A cluster with no live feed keeps the baseline its
+         published record earns and says so in its source line. */
+      var CORPUS_FEED = [
+        { act:0.45, src:"Kalshi snapshot · baked Dec 2 pull, not yet re-checked", live:false },
+        { act:0.30, src:"no live feed — the eval's standing guard state", live:false },
+        { act:0.40, src:"published lane record · no live feed", live:false },
+        { act:0.55, src:"Kalshi lane · published record, not yet re-checked", live:false },
+        { act:0.16, src:"lane stale — last fill Oct 26", live:false },
+        { act:0.25, src:"crew feed not published yet", live:false },
+        { act:0.50, src:"ideas standing on the board · no live feed", live:false }
+      ];
+      var PLUGG_LIVE = null;  /* {scored, won, lost, brier, wr} once kalshi_lane.json lands */
+      var HB_LIVE = null;     /* {trades, net, rt} once hummingbot_lane.json lands */
+      var CREW_LIVE = null;   /* per-seat {label, task} once futures_crew_state.json lands */
+      function corpusFeed(ci, act, src, live){
+        if (ci < 0 || ci >= CORPUS_FEED.length) return;
+        CORPUS_FEED[ci].act = Math.max(0, Math.min(1, act));
+        if (src) CORPUS_FEED[ci].src = src;
+        CORPUS_FEED[ci].live = !!live;
+        if (window.__mcFeedLine) window.__mcFeedLine();
+      }
       /* ---------- the full form vocabulary ----------
          Every representation the reference cycles through, as targets
          for the SAME dots: nothing is redrawn per form, each form is
@@ -2291,7 +2384,7 @@
          them), and applyMcSettings pushes a change into every live
          model the moment a control moves. */
       var MC_MOTION = { rotate:true, drift:true, glow:true, ease:true, speed:1, driftAmt:1, glowAmt:1 };
-      var MC_VIEW = { fov:1, angle:0, dotSize:1, bright:1, sat:1, fibre:2, regions:false, body:true, sizeBy:"records", minRec:0, palette:"default" };
+      var MC_VIEW = { fov:1, angle:0, dotSize:1, bright:1, sat:1, fibre:2, regions:false, body:true, bloom:true, sizeBy:"records", minRec:0, palette:"default" };
       var MC_PALETTES = {
         default: null, /* the spaces' own hues, straight from CORPUS_CLUSTERS */
         prism:  [[244,63,94],[249,115,22],[234,179,8],[34,197,94],[6,182,212],[99,102,241],[217,70,239]],
@@ -2309,7 +2402,7 @@
           m.easeAmt = MC_MOTION.ease ? 0.72 : 1.7;
           m.fovMult = MC_VIEW.fov; m.angleOff = MC_VIEW.angle; m.dotScale = MC_VIEW.dotSize;
           m.brightAmt = MC_VIEW.bright; m.satAmt = MC_VIEW.sat; m.fibreMode = MC_VIEW.fibre;
-          m.showRegions = MC_VIEW.regions; m.showBody = MC_VIEW.body;
+          m.showRegions = MC_VIEW.regions; m.showBody = MC_VIEW.body; m.bloomOn = MC_VIEW.bloom;
           m.sizeBy = MC_VIEW.sizeBy; m.minRec = MC_VIEW.minRec; m.palette = MC_VIEW.palette;
           m.energy = Math.max(m.energy || 0, 0.6);
         }
@@ -2577,6 +2670,84 @@
         }
         return -1;
       }
+      /* ---------- inspecting ONE particle ----------
+         Every dot is one record of its space, so a click can land on
+         a single dot and read it: the pick runs over the dots' last
+         painted screen positions (zoom-corrected), biased toward the
+         front of the field, and the readout is built from the same
+         data the sections report — for the Board, the actual game and
+         market the dot stands for; for PLUGG and the Crew, the lane
+         and seat numbers the live feeds last published. */
+      function corpusPickParticle(m, x, y){
+        if (!m || !m.corpusPts || !m.w) return -1;
+        var z = (m.zoomS != null ? m.zoomS : (m.zoom || 1)) || 1;
+        var mx = m.w / 2 + (x - m.w / 2) / z, my = m.h / 2 + (y - m.h / 2) / z;
+        var best = -1, bestScore = Infinity, R = 16;
+        for (var i = 0; i < m.corpusPts.length; i++){
+          var p = m.corpusPts[i];
+          if (p.sx == null || p.sx < -100) continue;
+          var dx = p.sx - mx, dy = p.sy - my;
+          var d2 = dx * dx + dy * dy;
+          if (d2 > R * R) continue;
+          var score = d2 * (1.35 - (p.dep || 0) * 0.7); /* front dots win near-ties */
+          if (score < bestScore){ bestScore = score; best = i; }
+        }
+        return best;
+      }
+      function corpusParticleInfo(m, idx){
+        var p = m.corpusPts[idx];
+        if (!p) return "";
+        if (p.ci < 0)
+          return "<b>Spine dot</b> — one of the 110 stem particles under the brain: the desk's backbone, not a record. Click any coloured dot to inspect a real record.";
+        var C = CORPUS_CLUSTERS[p.ci];
+        var colCss = "rgb(" + C.col[0] + "," + C.col[1] + "," + C.col[2] + ")";
+        var dotNo = Math.round(p.frac * Math.max(0, (C._n || 1) - 1)) + 1;
+        var recNo = Math.min(C.records, Math.floor(p.frac * C.records) + 1);
+        var F = CORPUS_FEED[p.ci];
+        var head = "<b style=\"color:" + colCss + "\">●</b> <b>" + esc(C.name) + "</b> · dot " + dotNo + " of " + (C._n || 0) + " · record #" + recNo + " of " + C.records + ". ";
+        var body = "";
+        if (p.ci === 0){
+          var mi = recNo - 1, gi = Math.floor(mi / 2), homeSide = (mi % 2 === 0);
+          var g = GAMES[gi];
+          if (g){
+            var prob = homeSide ? g.model : 1 - g.model;
+            var price = g.mkt == null ? null : (homeSide ? g.mkt : 1 - g.mkt);
+            var gap = price == null ? null : prob - price;
+            body = "This dot stands for the <b>" + esc(homeSide ? g.home : g.away) + "</b> side of <b>" + esc(g.away) + " at " + esc(g.home) + "</b> (tip " + esc(g.tip) + ") — model " + pct(prob) +
+              (price == null ? " · no Kalshi quote yet for this game." : " · Kalshi mid " + cents(price) + " · gap <b>" + signedPts(gap) + " pts</b>.") +
+              " Snapshot: " + (priceState.mode === "live" ? "live, as of " + fmtClock(priceState.time) : "stale — last good prices, as of " + fmtClock(priceState.time)) + ".";
+          }
+        } else if (p.ci === 1){
+          body = "One of the eval's 3 day calls on record. The account underneath stands at $48,129.10 with <b>$14.74 of room</b> — size 1, alerts OFF, one stop-out still ends it.";
+        } else if (p.ci === 2){
+          body = "One of 29 records across the three paper lanes — L1 13/15 closes (−$38.01), L2 4/15 (−$8.88), Fee-velocity 12/15 (−$33.34). The exam is 15 closes a lane; no real money, no wallet keys.";
+        } else if (p.ci === 3){
+          if (PLUGG_LIVE && PLUGG_LIVE.scored){
+            var wl = (typeof PLUGG_LIVE.won === "number" && typeof PLUGG_LIVE.lost === "number") ? PLUGG_LIVE.won + "–" + PLUGG_LIVE.lost : "187–117";
+            body = "One of " + PLUGG_LIVE.scored + " scored Kalshi paper records, straight from the lane feed — the lane stands " + wl +
+              (PLUGG_LIVE.wr != null ? " (" + (PLUGG_LIVE.wr * 100).toFixed(1) + "% win rate)" : "") +
+              (PLUGG_LIVE.brier != null ? ", Brier " + Number(PLUGG_LIVE.brier).toFixed(4) + " vs market ~0.1984" : "") + ". Paper only — the model has to beat the market's Brier before it earns more.";
+          } else {
+            body = "One of 304 scored Kalshi paper records — the lane's published record stands 187–117 (61.5% win rate), Brier 0.2337 vs market ~0.1984. Paper only.";
+          }
+        } else if (p.ci === 4){
+          body = HB_LIVE
+            ? "One of " + HB_LIVE.trades + " round-trip records from the lane file — net " + (HB_LIVE.net < 0 ? "−$" : "$") + Math.abs(HB_LIVE.net).toFixed(2) + " USDT over " + HB_LIVE.rt + " round trips. The lane has been flat since Oct 26: this cluster is history, not a live feed."
+            : "One of 29 round-trip records — net −$0.34 USDT over 13 round trips. The lane has been flat since Oct 26: this cluster is history, not a live feed.";
+        } else if (p.ci === 5){
+          var seats = ["Scout", "Coder", "Tester / Grader", "Overseer"];
+          var si = Math.min(3, Math.floor(p.frac * 4));
+          if (CREW_LIVE && CREW_LIVE[si]){
+            body = "This dot is the <b>" + seats[si] + "</b> seat's record. The crew feed says: <b>" + esc(CREW_LIVE[si].label) + "</b> — " + esc(CREW_LIVE[si].task);
+          } else {
+            body = "This dot is the <b>" + seats[si] + "</b> seat's record. The crew feed hasn't published this seat yet — nothing is invented in the meantime.";
+          }
+        } else if (p.ci === 6){
+          body = "One of 6 notes standing on the Ideas Board — the bench of systems waiting on a backtest, a Monte Carlo, or a verdict before any of them earns a look live.";
+        }
+        var foot = "<br /><span class=\"dim\">Feed: " + esc(F.src) + " · activity " + Math.round(F.act * 100) + "% — that is what sets this cluster's pulse, glow and pull. The dot stays ringed while the field morphs; click it again to let it go.</span>";
+        return head + body + foot;
+      }
       function makeModel(canvas){
         var m = {
           c: canvas, ctx: canvas.getContext("2d"),
@@ -2625,9 +2796,12 @@
           m.easeAmt = MC_MOTION.ease ? 0.72 : 1.7;
           m.fovMult = MC_VIEW.fov; m.angleOff = MC_VIEW.angle; m.dotScale = MC_VIEW.dotSize;
           m.brightAmt = MC_VIEW.bright; m.satAmt = MC_VIEW.sat; m.fibreMode = MC_VIEW.fibre;
-          m.showRegions = MC_VIEW.regions; m.showBody = MC_VIEW.body;
+          m.showRegions = MC_VIEW.regions; m.showBody = MC_VIEW.body; m.bloomOn = MC_VIEW.bloom;
           m.sizeBy = MC_VIEW.sizeBy; m.minRec = MC_VIEW.minRec; m.palette = MC_VIEW.palette;
           m.dimAmt = CORPUS_CLUSTERS.map(function(){ return 1; });
+          m.actAmt = null; /* eased per-cluster live-feed activity, built on first draw */
+          m.selP = -1;     /* the inspected particle's index, -1 = none */
+          m.paintStride = 0; /* adaptive paint thinning, set by the frame-rate watcher */
           m.hoverCi = -1; m.hoverAmt = CORPUS_CLUSTERS.map(function(){ return 0; });
           m.centerProj = []; m.zoomS = 1;
           /* steering state: the field is played by hand. steer[] is a
@@ -2640,9 +2814,12 @@
           m.grabCi = -1; m.grabbing = false; m.grabMoved = 0; m.lastGrabMoved = 0; m.grabStart = [0, 0];
           var cpts = [], cpairs = [], cbase = 0;
           CORPUS_CLUSTERS.forEach(function(C, ci){
-            /* density matched to the reference: thousands of dots,
-               not hundreds — the field reads as a web, not a scatter */
-            var n = Math.round(120 + Math.sqrt(C.records) * 34);
+            /* density: thousands of dots, not hundreds — the field
+               reads as a web, not a scatter. 1.5× the standing count
+               (~3,400 dots a field); the paint adapts its stride to
+               the frame rate, so the physics always runs the full
+               field and only the paint thins under load */
+            var n = Math.round((120 + Math.sqrt(C.records) * 34) * 1.5);
             C._n = n; C._rad = 0.15 + Math.min(0.05, C.records * 0.0002);
             for (var j = 0; j < n; j++){
               var ux = Math.random() * 2 - 1, uy = Math.random() * 2 - 1, uz = Math.random() * 2 - 1;
@@ -2849,6 +3026,16 @@
         if (!m.hoverAmt) m.hoverAmt = CORPUS_CLUSTERS.map(function(){ return 0; });
         for (i = 0; i < CORPUS_CLUSTERS.length; i++)
           m.hoverAmt[i] += (((m.hoverCi === i) ? 1 : 0) - m.hoverAmt[i]) * dimEase;
+        /* live-feed activity eases the same way: when a feed lands
+           (or goes stale) a cluster's burn rises or settles over a
+           second or two — the field reacts, it never jumps */
+        if (!m.actAmt) m.actAmt = CORPUS_CLUSTERS.map(function(C, ci){ return CORPUS_FEED[ci].act; });
+        for (i = 0; i < CORPUS_CLUSTERS.length; i++)
+          m.actAmt[i] += (CORPUS_FEED[i].act - m.actAmt[i]) * dimEase;
+        function actFor(ci){
+          if (ci < 0) return 0.3;
+          return m.actAmt[ci] != null ? m.actAmt[ci] : CORPUS_FEED[ci].act;
+        }
         function colFor(ci){
           if (!m.showColour) return [235, 235, 240];
           if (ci < 0) return [205, 205, 210];
@@ -2863,9 +3050,27 @@
         }
         var proj = [], sdt = Math.min(0.033, Math.max(0.001, dt || 0.016));
         var zoomF = m.zoomS || 1;
+        /* the pointer in the field's own coordinates (the camera
+           zoom undone), for the force pass below */
+        var pmx = -999, pmy = -999;
+        if (m.px > -100 && m.w){
+          pmx = m.w / 2 + (m.px - m.w / 2) / zoomF;
+          pmy = m.h / 2 + (m.py - m.h / 2) / zoomF;
+        }
         for (i = 0; i < m.corpusPts.length; i++){
           var p = m.corpusPts[i];
           var tg = corpusTarget(m, p);
+          /* cluster breathing, driven by the live feed: a cluster
+             with a hot feed pulls its dots in tighter and breathes
+             faster; a stale one loosens and slows. The breath is a
+             scale around the cluster's own centre, so the brain's
+             shape holds while its weather changes. */
+          if (p.ci >= 0 && (form === "brain" || form === "spheres")){
+            var actB = actFor(p.ci);
+            var cenB = corpusCenter(m, p.ci);
+            var brB = (1.05 - actB * 0.12) * (1 + Math.sin(m.t * (0.5 + actB * 0.85) + p.ci * 1.93) * 0.05 * (0.35 + actB));
+            tg = [cenB[0] + (tg[0] - cenB[0]) * brB, cenB[1] + (tg[1] - cenB[1]) * brB, cenB[2] + (tg[2] - cenB[2]) * brB];
+          }
           if (!p.cur) p.cur = tg.slice();
           if (!p.vel) p.vel = [0, 0, 0];
           if (REDUCED){
@@ -2894,7 +3099,9 @@
              micro-universe of individually separated points. */
           var drift = m.driftOn === false ? 0 : (m.driftAmt != null ? m.driftAmt : 1);
           var mo = (0.016 + p.r * 0.024) * drift * (1 + Math.max(0, zoomF - 1) * 0.55);
-          var ma = m.t * (0.9 + (p.seed % 1) * 0.9) + p.seed * 11.0;
+          /* each dot's private orbit runs at its cluster's feed
+             speed: live clusters churn, stale ones barely stir */
+          var ma = m.t * (0.9 + (p.seed % 1) * 0.9) * (p.ci >= 0 ? (0.5 + actFor(p.ci)) : 1) + p.seed * 11.0;
           var dr = 0.030 * drift, da = m.t * 0.22 + p.seed * 5.0;
           /* the hand on the field: a grabbed cluster's dots ride its
              steering offset on top of their spring homes, so the
@@ -2904,6 +3111,49 @@
             p.cur[0] + (st ? st[0] : 0) + Math.cos(ma) * mo + Math.cos(da) * dr,
             p.cur[1] + (st ? st[1] : 0) + Math.sin(ma * 1.31) * mo + Math.sin(da * 0.83) * dr,
             p.cur[2] + (st ? st[2] : 0) + Math.sin(ma * 0.77) * mo * 0.7 + lift, tilt, K));
+        }
+        /* ---------- the hand is a force in the field ----------
+           Dots near the pointer are pushed gently aside and lit by
+           the pass (the falloff is stored in proj[i][3] for the paint
+           loop). It runs on the projected points, so the fibres —
+           drawn from the same array — bend with the dots instead of
+           tearing, and front dots move more than far ones. */
+        for (i = 0; i < proj.length; i++) proj[i][3] = 0;
+        if (!REDUCED && pmx > -100){
+          var pRad = 100;
+          for (i = 0; i < proj.length; i++){
+            var prF = proj[i];
+            var fdx = prF[0] - pmx, fdy = prF[1] - pmy;
+            var fd2 = fdx * fdx + fdy * fdy;
+            if (fd2 < pRad * pRad && fd2 > 0.25){
+              var fd = Math.sqrt(fd2);
+              var fall = 1 - fd / pRad; fall *= fall;
+              var depF = 1 - (prF[2] + 1) / 2; if (depF < 0) depF = 0; if (depF > 1) depF = 1;
+              var push = fall * 13 * (0.35 + 0.65 * depF);
+              prF[0] += fdx / fd * push; prF[1] += fdy / fd * push;
+              prF[3] = fall;
+            }
+          }
+        }
+        /* ---------- deep dust: depth you can feel ----------
+           A sparse shell of far motes on a wider sphere than any
+           cluster, turning with the same camera — pure parallax, so
+           the eye reads real space between the shell, the clusters
+           and the spine instead of one flat plane of dots. */
+        if (!m.dust){
+          m.dust = [];
+          for (var di2 = 0; di2 < 120; di2++){
+            var dth2 = di2 * 2.39996, dph2 = Math.acos(1 - 2 * ((di2 * 0.61803) % 1));
+            var drad = 1.45 + ((di2 * 0.754877) % 1) * 0.85;
+            m.dust.push([Math.sin(dph2) * Math.cos(dth2) * drad, Math.cos(dph2) * drad * 0.8, Math.sin(dph2) * Math.sin(dth2) * drad, 0.5 + ((di2 * 0.31831) % 1)]);
+          }
+        }
+        for (i = 0; i < m.dust.length; i++){
+          var dpj = project(m, m.dust[i][0], m.dust[i][1], m.dust[i][2], tilt, K);
+          var ddep = 1 - (dpj[2] + 1) / 2; if (ddep < 0) ddep = 0; if (ddep > 1) ddep = 1;
+          var dtw = 0.6 + 0.4 * Math.sin(m.t * 0.7 + i * 1.7);
+          ctx.fillStyle = "rgba(200,205,225," + (0.028 + ddep * 0.075 * dtw).toFixed(3) + ")";
+          ctx.beginPath(); ctx.arc(dpj[0], dpj[1], 0.5 + m.dust[i][3] * ddep * 0.9, 0, 6.2832); ctx.fill();
         }
         /* ---------- form guides ----------
            The scaffold each form reads against, drawn UNDER the dots
@@ -3043,23 +3293,48 @@
             ctx.beginPath(); ctx.moveTo(ccPts[i][0], ccPts[i][1]); ctx.lineTo(ccPts[j][0], ccPts[j][1]); ctx.stroke();
           }
         }
+        /* ---------- atmosphere ----------
+           Each cluster sits in its own faint weather: a soft aura in
+           its hue, burning stronger where the live feed says the
+           space is active. Drawn under the fibres, so the web reads
+           through the glow — depth as light, not as outline. */
+        var glowBase = m.glowOn === false ? 0 : (m.glowAmt != null ? m.glowAmt : 1);
+        if (!dayMode && glowBase > 0){
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          for (i = 0; i < CORPUS_CLUSTERS.length; i++){
+            var acp = corpusCenter(m, i);
+            var app = project(m, acp[0], acp[1], acp[2], tilt, K);
+            var aR = Math.min(m.w, m.h) * K * (0.30 + (CORPUS_CLUSTERS[i]._rad || 0.16)) * (0.8 + actFor(i) * 0.45);
+            if (aR < 4) continue;
+            var ag = ctx.createRadialGradient(app[0], app[1], 0, app[0], app[1], aR);
+            var acol = colFor(i);
+            ag.addColorStop(0, mrgba(acol, (0.055 + actFor(i) * 0.05) * dimFor(i) * glowBase));
+            ag.addColorStop(1, mrgba(acol, 0));
+            ctx.fillStyle = ag;
+            ctx.beginPath(); ctx.arc(app[0], app[1], aR, 0, 6.2832); ctx.fill();
+          }
+          ctx.restore();
+        }
         /* fibres — the web the reference reads as: thousands of
            hairline threads dot-to-dot inside each cluster, batched
            into ONE stroke per cluster so the field can carry them.
            Their strength rides the rotation: depth is told by lines
            coming and going as the field turns, not by a wireframe.
-           Light thins the web, Dense adds the long threads. */
+           Light thins the web, Dense adds the long threads. Under
+           frame-rate pressure the web drops to Light on its own —
+           the physics never thins, only the paint. */
         var fibreMode = m.fibreMode != null ? m.fibreMode : 2;
-        if (m.showLinks && fibreMode > 0 && m.corpusPairs){
+        var fModeEff = (m.paintStride || 0) > 0 ? Math.min(fibreMode, 1) : fibreMode;
+        if (m.showLinks && fModeEff > 0 && m.corpusPairs){
           var linkPulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(m.rot * 1.7 + 0.6));
           ctx.lineWidth = 1;
           for (var fci = 0; fci < CORPUS_CLUSTERS.length; fci++){
-            ctx.strokeStyle = mrgba(colFor(fci), (fibreMode === 1 ? 0.05 : 0.085) * dimFor(fci) * linkPulse);
+            ctx.strokeStyle = mrgba(colFor(fci), (fModeEff === 1 ? 0.05 : 0.085) * dimFor(fci) * linkPulse);
             ctx.beginPath();
             for (i = 0; i < m.corpusPairs.length; i++){
               var pr2 = m.corpusPairs[i];
-              if (pr2[2] === 2 && fibreMode < 3) continue;
-              if (fibreMode === 1 && (i % 3) !== 0) continue;
+              if (pr2[2] === 2 && fModeEff < 3) continue;
+              if (fModeEff === 1 && (i % 3) !== 0) continue;
               var pa = m.corpusPts[pr2[0]];
               if (!pa || pa.ci !== fci) continue;
               var A2 = proj[pr2[0]], B2 = proj[pr2[1]];
@@ -3081,23 +3356,29 @@
             ctx.stroke();
           }
         }
-        /* particles, far side first. Small frames draw every other
-           dot — the physics still runs the full field, only the
+        /* particles, far side first. Small frames — and any frame
+           while the rate watcher reports pressure — draw a thinned
+           subset: the physics still runs the full field, only the
            paint thins, so a card never boils or drops its shape */
-        var drawStride = (m.w * m.h < 200000) ? 2 : 1;
+        var drawStride = Math.max((m.w * m.h < 200000) ? 2 : 1, m.paintStride || 0, 1);
         var order = proj.map(function(pr, ix){ return ix; }).sort(function(a, b){ return proj[b][2] - proj[a][2]; });
         for (var oi = 0; oi < order.length; oi++){
           var ix2 = order[oi], pp = m.corpusPts[ix2], pr = proj[ix2];
-          if (drawStride > 1 && (ix2 % drawStride) !== 0){ pp.sx = pr[0]; pp.sy = pr[1]; continue; }
           var depth = 1 - (pr[2] + 1) / 2;
           if (depth < 0) depth = 0; if (depth > 1) depth = 1;
+          pp.dep = depth; /* the particle pick reads depth back */
+          if (drawStride > 1 && (ix2 % drawStride) !== 0){ pp.sx = pr[0]; pp.sy = pr[1]; continue; }
           var dim = dimFor(pp.ci);
           if (m.nature === "stream" && pp.sx > -100){
             ctx.strokeStyle = mrgba(colFor(pp.ci), 0.20 * dim);
             ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(pp.sx, pp.sy); ctx.lineTo(pr[0], pr[1]); ctx.stroke();
           }
-          var pulse = m.nature === "pulse" ? 1 + 0.38 * Math.sin(m.t * 2.2 + pp.seed) : 1;
+          /* the pulse is the feed made visible: rate and depth of
+             the throb scale with the cluster's live activity */
+          var act = actFor(pp.ci);
+          var pulse = m.nature === "pulse" ? 1 + (0.20 + act * 0.32) * Math.sin(m.t * (1.5 + act * 1.7) + pp.seed) : 1;
+          var exc = pr[3] || 0; /* pointer-pass excitation */
           var hov = pp.ci >= 0 ? (m.hoverAmt[pp.ci] || 0) : 0;
           /* size-by: Records keeps the standing look; Notes scales
              each cluster's dots by its note count; Same flattens the
@@ -3107,23 +3388,52 @@
           if (m.sizeBy === "same") rVar = 0.72;
           /* hotspots: a few dots in every cluster burn bigger and
              brighter than the field around them — the reference's
-             activity hotspots, deterministic per dot */
-          var hot = pp.ci >= 0 && pHash(pp, 21) > 0.925;
-          var rad = Math.max(0.6, (0.55 + depth * 1.05) * (0.55 + rVar * 0.75) * pulse * sizeF * (m.dotScale || 1) * (1 + hov * 0.45) * (hot ? 1.85 : 1));
+             activity hotspots, deterministic per dot, and MORE of
+             them the hotter the cluster's live feed runs */
+          var hot = pp.ci >= 0 && pHash(pp, 21) > 0.945 - act * 0.055;
+          var rad = Math.max(0.6, (0.55 + depth * 1.05) * (0.55 + rVar * 0.75) * pulse * sizeF * (m.dotScale || 1) * (1 + hov * 0.45) * (1 + exc * 0.35) * (hot ? 1.85 : 1));
           /* glow: a soft halo under the bright dots, added onto the
              black so the field genuinely burns; its strength is a
-             setting now, not a constant. Light-up means bigger +
+             setting now, not a constant — and it scales with the
+             cluster's feed activity. Light-up means bigger +
              brighter, in size and luminance. */
           var glowAmt = m.glowOn === false ? 0 : (m.glowAmt != null ? m.glowAmt : 1);
-          if (glowAmt > 0 && dim > 0.35 && (ix2 % 7 === 0 || hov > 0.25 || hot)){
+          if (glowAmt > 0 && dim > 0.35 && (ix2 % 7 === 0 || hov > 0.25 || hot || exc > 0.3)){
             if (!dayMode) ctx.globalCompositeOperation = "lighter";
-            ctx.fillStyle = mrgba(colFor(pp.ci), Math.min(1, (hot ? 0.20 : 0.10) * glowAmt) * dim * (1 + hov));
-            ctx.beginPath(); ctx.arc(pr[0], pr[1], rad * (hot ? 4.2 : 3.1), 0, 6.2832); ctx.fill();
+            ctx.fillStyle = mrgba(colFor(pp.ci), Math.min(1, (hot ? 0.20 : 0.10) * glowAmt * (0.55 + act * 0.75)) * dim * (1 + hov) * (1 + exc * 0.9));
+            ctx.beginPath(); ctx.arc(pr[0], pr[1], rad * (hot ? 4.2 : 3.1) * (1 + exc * 0.4), 0, 6.2832); ctx.fill();
             if (!dayMode) ctx.globalCompositeOperation = "source-over";
           }
-          ctx.fillStyle = mrgba(colFor(pp.ci), Math.min(1, (0.30 + depth * 0.65) * dim * (m.brightAmt || 1) * (1 + hov * 0.5)));
+          /* atmospheric fog: far dots sink toward the backdrop —
+             colour, not just alpha, gives up with distance */
+          var dotCol = dayMode ? colFor(pp.ci) : mixc(colFor(pp.ci), [10, 12, 22], (1 - depth) * 0.42);
+          ctx.fillStyle = mrgba(dotCol, Math.min(1, (0.30 + depth * 0.65) * dim * (m.brightAmt || 1) * (1 + hov * 0.5) * (1 + exc * 0.8)));
           ctx.beginPath(); ctx.arc(pr[0], pr[1], rad, 0, 6.2832); ctx.fill();
+          if (ix2 === m.selP){
+            ctx.fillStyle = "rgba(255,255,255,0.95)";
+            ctx.beginPath(); ctx.arc(pr[0], pr[1], Math.max(1.2, rad * 0.55), 0, 6.2832); ctx.fill();
+          }
           pp.sx = pr[0]; pp.sy = pr[1];
+        }
+        /* the inspected dot: ringed in white, named with its record
+           number, and left selected while the field morphs around
+           it — the ring rides the same projection array, so the dot
+           you picked is the dot you keep, in every form */
+        if (m.selP != null && m.selP >= 0 && proj[m.selP] && m.corpusPts[m.selP]){
+          var selPt = m.corpusPts[m.selP], selPr = proj[m.selP];
+          var sPulse = 1 + 0.10 * Math.sin(m.t * 4.2);
+          ctx.strokeStyle = mrgba(colFor(selPt.ci), 0.55); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(selPr[0], selPr[1], 12 * sPulse, 0, 6.2832); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.92)";
+          ctx.beginPath(); ctx.arc(selPr[0], selPr[1], 7 * sPulse, 0, 6.2832); ctx.stroke();
+          if (selPt.ci >= 0){
+            var Cs2 = CORPUS_CLUSTERS[selPt.ci];
+            var recS = Math.min(Cs2.records, Math.floor(selPt.frac * Cs2.records) + 1);
+            ctx.font = "700 8.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(255,255,255,0.85)";
+            ctx.fillText(Cs2.short + " · #" + recS, selPr[0], selPr[1] - 17);
+            ctx.textAlign = "left";
+          }
         }
         /* labels + the crosshair ring on a lit space */
         if (!m.centerProj) m.centerProj = [];
@@ -4495,6 +4805,36 @@
       }
 
       var MODELS = [];
+      /* ---------- bloom ----------
+         A real light pass, not a shadow trick: the painted field is
+         copied to a quarter-size offscreen, blurred, and added back
+         over itself with 'lighter' — bright dots bloom into their
+         neighbourhood while dim ones stay put. Night mode only (on
+         the day ground it would just wash), and it stands down on
+         its own while the frame-rate watcher reports pressure. */
+      function applyBloom(m){
+        if (m.bloomOn === false) return;
+        if ((m.paintStride || 0) > 0) return;
+        if (document.documentElement.classList.contains("day")) return;
+        try {
+          if (!m._bloomC){ m._bloomC = document.createElement("canvas"); m._bloomX = m._bloomC.getContext("2d"); }
+          var bw = Math.max(2, Math.round(m.c.width / 4)), bh = Math.max(2, Math.round(m.c.height / 4));
+          if (m._bloomC.width !== bw || m._bloomC.height !== bh){ m._bloomC.width = bw; m._bloomC.height = bh; }
+          var bx = m._bloomX;
+          bx.clearRect(0, 0, bw, bh);
+          bx.globalCompositeOperation = "source-over";
+          bx.globalAlpha = 1;
+          bx.drawImage(m.c, 0, 0, bw, bh);
+          var ctx = m.ctx;
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = 0.34;
+          if ("filter" in ctx) ctx.filter = "blur(5px)";
+          ctx.drawImage(m._bloomC, 0, 0, m.c.width, m.c.height);
+          ctx.restore();
+        } catch(e){ /* no bloom rather than a broken frame */ }
+      }
       function drawModel(m, dt){
         m.ctx.clearRect(0, 0, m.w, m.h);
         var zm = (m.type === "corpus" && m.zoomS != null) ? m.zoomS : (m.zoom || 1);
@@ -4516,6 +4856,7 @@
         else if (m.type === "kaleido") drawBlackHole(m);
         else if (m.type === "waterfall") drawWaterfall(m);
         if (zm !== 1) m.ctx.restore();
+        if (m.type === "corpus") applyBloom(m);
         drawFx(m, dt);
       }
       var modelLast = 0;
@@ -4527,8 +4868,24 @@
         if (m.c.offsetParent === null) return false;
         return m.inView !== false;
       }
+      /* frame-rate watcher: an exponential average of the real rAF
+         gap. Sustained pressure raises every Corpus field's paint
+         stride (and stands the bloom down) so the full particle
+         physics keeps running at a smooth rate on weaker hardware;
+         headroom brings the full paint back. */
+      var perfGapEMA = 16, perfLastTs = 0, perfTick = 0;
       function stepModels(now){
         requestAnimationFrame(stepModels);
+        if (perfLastTs){
+          var gapMs = now - perfLastTs;
+          if (gapMs > 0 && gapMs < 250) perfGapEMA = perfGapEMA * 0.94 + gapMs * 0.06;
+        }
+        perfLastTs = now;
+        if (++perfTick % 45 === 0){
+          var pLvl = perfGapEMA > 27 ? 3 : perfGapEMA > 21 ? 2 : 0;
+          for (var pqi = 0; pqi < MODELS.length; pqi++)
+            if (MODELS[pqi].type === "corpus") MODELS[pqi].paintStride = pLvl;
+        }
         if (now - modelPainted < 8) return; /* paints at the display's own rate — up to 120Hz where the screen allows; only on-screen models in the open tab ever paint */
         var dt = Math.min(0.033, modelLast ? (now - modelLast) / 1000 : 0.016);
         modelLast = now; modelPainted = now;
@@ -4829,16 +5186,34 @@
                 cout.innerHTML = "<b>Form: " + fname + "</b> — the same particles, rearranged. Tap again for the next form, or grab a cluster and pull it out to isolate it." + extra;
               }
             }
+            /* a click on ONE dot in a card's field reads that dot —
+               the same inspection the big stage offers, written into
+               this panel's own readout line */
+            function writeParticle(fm, pi){
+              var holder = canvas.closest ? canvas.closest(".panel, .crew-card") : null;
+              var out = holder ? holder.querySelector("[data-out]") : null;
+              if (!out) return;
+              out.innerHTML = (pi < 0 || !fm || fm.selP < 0)
+                ? "<b>Particle released</b> — click any single dot in this field to inspect the record it stands for."
+                : corpusParticleInfo(fm, pi);
+            }
             canvas.addEventListener("pointerup", function(){
               if (!canvas._grabPress) return;
               canvas._grabPress = false;
               var fm = modelOf(canvas);
-              if (fm && (fm.lastGrabMoved || 0) < 6) cycleCorpusForm();
+              if (fm && (fm.lastGrabMoved || 0) < 6){
+                var pi = corpusPickParticle(fm, fm.px, fm.py);
+                if (pi >= 0){ fm.selP = (fm.selP === pi) ? -1 : pi; writeParticle(fm, pi); return; }
+                cycleCorpusForm();
+              }
             });
             canvas.addEventListener("pointerdown", function(ev){
               if (canvas.getAttribute("data-model") === "corpus"){
                 var fm0 = modelOf(canvas);
                 if (fm0 && fm0.grabbing){ canvas._grabPress = true; return; }
+                var rr9 = canvas.getBoundingClientRect();
+                var pi0 = corpusPickParticle(fm0, ev.clientX - rr9.left, ev.clientY - rr9.top);
+                if (pi0 >= 0){ fm0.selP = (fm0.selP === pi0) ? -1 : pi0; writeParticle(fm0, pi0); return; }
                 cycleCorpusForm();
                 return;
               }
@@ -5018,6 +5393,9 @@
         } else if (type === "scope"){
           stageHint.textContent = "Drag the slider on the scope's base to change channel · drag elsewhere to look around";
           stageFoot.innerHTML = "The oscilloscope at full frame — <b>drag its slider</b> to change channels; this line names what each channel shows.";
+        } else if (type === "corpus"){
+          stageHint.textContent = "Drag to look around · scroll or pinch to zoom · click a single dot to inspect it · pull a cluster to isolate it";
+          stageFoot.innerHTML = "The particle field at full frame — every dot is one record of its space. <b>Click a single dot</b> to read it here; <b>pull a cluster</b> out of the brain to isolate it. Each cluster's pulse, glow and pull are set by the desk's live feeds, refetched every 60 seconds.";
         } else {
           stageHint.textContent = "Drag to look around · scroll or pinch to zoom · tap for a burst";
           stageFoot.textContent = "The same live model at full frame — drag to look around it, scroll or pinch to zoom, tap anywhere for a burst.";
@@ -5165,12 +5543,27 @@
           stageModel.energy = Math.max(stageModel.energy, 0.4);
           stageRedraw();
         });
+        /* a tap on one dot at full frame reads that dot in the
+           stage's own foot line — the record, its feed, its number */
+        function stageInspect(ev){
+          if (!stageModel || stageModel.type !== "corpus") return;
+          var xy = localXY(ev);
+          var pi = corpusPickParticle(stageModel, xy[0], xy[1]);
+          if (pi < 0) return;
+          stageModel.selP = (stageModel.selP === pi) ? -1 : pi;
+          stageModel.energy = Math.max(stageModel.energy, 0.7);
+          stageFoot.innerHTML = stageModel.selP >= 0
+            ? corpusParticleInfo(stageModel, pi)
+            : "Particle released — click any single dot to inspect the record it stands for.";
+        }
         function endPtr(ev){
           if (sScopeDrag){ sScopeDrag = false; return; }
           if (stageModel && stageModel._grabPress){
             stageModel._grabPress = false;
+            var gMoved = stageModel.grabMoved || 0;
             corpusGrabEnd(stageModel);
             drag = null;
+            if (gMoved < 6) stageInspect(ev);
             stageRedraw();
             return;
           }
@@ -5178,7 +5571,10 @@
           delete ptrs[ev.pointerId];
           if (!Object.keys(ptrs).length){
             drag = null;
-            if (wasDrag && wasDrag.moved < 6 && stageModel && stageModel.type === "pillars") stagePick(ev);
+            if (wasDrag && wasDrag.moved < 6 && stageModel){
+              if (stageModel.type === "pillars") stagePick(ev);
+              else stageInspect(ev);
+            }
           }
         }
         stageCanvas.addEventListener("pointerup", endPtr);
@@ -5335,9 +5731,9 @@
         var INFO = {
           corpus: { type:"corpus", c1:"#38bdf8", c2:"#f472b6", stage:"The corpus", sub:"Particle brain · 7 spaces · 397 records",
             title:"The Corpus — Particle Brain",
-            desc:"The whole desk as one particle brain, the way the record organises itself: <b>every space is a cluster in its own hue</b> — the Board in red, FUTUREZ orange, BANKZ yellow, PLUGG green, Hummingbot cyan, the Crew violet, Ideas pink in the cerebellum — with a pale spine tapering underneath. Cluster size follows the records each section reports. <b>Tap the brain</b> to light one space at a time while the rest dims. Below, the inspector's <b>FORM</b> morphs these same particles into a Wheel, Grid, Spheres or Ribbon; <b>NATURES, AXES and WHAT SHOWS</b> restyle the field.",
-            stats:[["Spaces","7"],["Notes","27"],["Records","397"],["Particles","~2,300 · √-scaled by records"]],
-            tab:"board", target:".spiral-box", hint:"Grab a cluster and pull it out to isolate it · drag empty space to orbit · scroll to dive in · the bar in the field steps its form" },
+            desc:"The whole desk as one particle brain, the way the record organises itself: <b>every space is a cluster in its own hue</b> — the Board in red, FUTUREZ orange, BANKZ yellow, PLUGG green, Hummingbot cyan, the Crew violet, Ideas pink in the cerebellum — with a pale spine tapering underneath. Cluster size follows the records each section reports. <b>The field is driven, not decorated:</b> the Kalshi price snapshot, the PLUGG lane file and the crew feed — refetched every 60 seconds — set each cluster's pulse, glow and pull, and a stale feed visibly slows its cluster down. <b>Click any single dot</b> to inspect the record it stands for. Below, the inspector's <b>FORM</b> morphs these same particles into a Wheel, Grid, Spheres or Ribbon; <b>NATURES, AXES and WHAT SHOWS</b> restyle the field.",
+            stats:[["Spaces","7"],["Notes","27"],["Records","397"],["Particles","~3,400 · √-scaled by records"]],
+            tab:"board", target:".spiral-box", hint:"Grab a cluster and pull it out to isolate it · click a single dot to inspect it · drag empty space to orbit · scroll to dive in" },
           pillars: { type:"pillars", c1:"#34d399", c2:"#f87171", stage:"Probability pillars", sub:"Tonight's board · 11 games",
             title:"Tonight's Board — Probability Pillars",
             desc:"One skyscraper per game — a tiered 3D tower city you can orbit all the way around. <b>Height is the model's probability</b> for its pick; the thin white plane cuts each tower at the Kalshi price, so the distance from plane to crown is the edge. <b>Click a tower</b> and the camera pushes in on it; drag to walk around it, scroll to go closer.",
@@ -5427,6 +5823,24 @@
           }, 650);
         }
         window.__mcStatus = mcStatus;
+        /* ---------- the FIELD FEED line ----------
+           The inspector's live summary of what is driving the field:
+           one entry per cluster, its current activity and (on hover)
+           the source that set it. corpusFeed() calls this the moment
+           any of the desk's feeds lands, so the line is never older
+           than the data it describes. */
+        function feedLine(){
+          var el = document.getElementById("vi-feed");
+          if (!el || typeof CORPUS_FEED === "undefined") return;
+          var parts = [];
+          for (var fi3 = 0; fi3 < CORPUS_CLUSTERS.length; fi3++){
+            var F3 = CORPUS_FEED[fi3], C3 = CORPUS_CLUSTERS[fi3];
+            parts.push('<span class="vf-item" title="' + esc(F3.src) + '"><i style="background:rgb(' + C3.col[0] + "," + C3.col[1] + "," + C3.col[2] + ')"></i>' + C3.short + " " + Math.round(F3.act * 100) + "%</span>");
+          }
+          el.innerHTML = "<b>FIELD FEED</b> — the desk's live feeds set each cluster's pulse, glow and pull; a stale feed slows its cluster down. Refetched every 60s." + '<span class="vf-list">' + parts.join("") + "</span>";
+        }
+        window.__mcFeedLine = feedLine;
+        feedLine();
         function tickOut(){
           elViOut.classList.remove("tick");
           void elViOut.offsetWidth;
@@ -5577,7 +5991,9 @@
           if (ci < 0){ hoverEl.hidden = true; return; }
           var CC = CORPUS_CLUSTERS[ci];
           var col = "rgb(" + CC.col[0] + "," + CC.col[1] + "," + CC.col[2] + ")";
-          hoverEl.innerHTML = "<b style=\"color:" + col + "\">●</b> " + esc(CC.name) + " <span class=\"vh-n\">· " + CC.records + " records · " + CC.notes + (CC.notes === 1 ? " note" : " notes") + (vm.hl === ci ? " · isolated — pull again to release" : " · pull it out to isolate") + "</span>";
+          var FD = (typeof CORPUS_FEED !== "undefined") ? CORPUS_FEED[ci] : null;
+          var actNow = FD ? ((vm.actAmt && vm.actAmt[ci] != null) ? vm.actAmt[ci] : FD.act) : 0;
+          hoverEl.innerHTML = "<b style=\"color:" + col + "\">●</b> " + esc(CC.name) + " <span class=\"vh-n\">· " + CC.records + " records · " + CC.notes + (CC.notes === 1 ? " note" : " notes") + (FD ? " · activity " + Math.round(actNow * 100) + "%" : "") + (vm.hl === ci ? " · isolated — pull again to release" : " · pull it out to isolate · click a dot to inspect it") + "</span>";
           hoverEl.style.left = xy[0] + "px";
           hoverEl.style.top = xy[1] + "px";
           hoverEl.hidden = false;
@@ -5672,6 +6088,25 @@
         }
         function tapAction(x, y){
           var now = etTime(new Date());
+          /* a click that lands on ONE dot inspects that dot — it
+             outranks the form cycle and the space cycle below */
+          if (vm.type === "corpus"){
+            var pi = corpusPickParticle(vm, x, y);
+            if (pi >= 0){
+              if (vm.selP === pi){
+                vm.selP = -1;
+                elViOut.innerHTML = '<span class="dim">Readout:</span> particle released — click any single dot to inspect it.';
+              } else {
+                vm.selP = pi;
+                vm.energy = Math.max(vm.energy, 0.7);
+                elViOut.innerHTML = corpusParticleInfo(vm, pi);
+                mcStatus("Inspecting one particle…", "One dot read closely — it stays ringed while the field moves.");
+              }
+              tickOut();
+              if (REDUCED && vm.w) drawModel(vm, 0.016);
+              return;
+            }
+          }
           if (vm.type === "corpus" && cur !== "corpus"){
             /* an individual space's corpus: a tap morphs its form,
                the same particles rearranged */
@@ -6035,6 +6470,7 @@
                   var k = btn.getAttribute("data-view");
                   if (k === "regions") MC_VIEW.regions = on;
                   if (k === "body") MC_VIEW.body = on;
+                  if (k === "bloom") MC_VIEW.bloom = on;
                   applyMcSettings(); redraw();
                 });
               })(vbtns[vi2]);
