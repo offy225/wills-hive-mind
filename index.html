@@ -1104,9 +1104,140 @@
       .stage-info .pal-row{ margin-bottom:5px; }
       .stage-info .si-note{ margin-top:14px; }
       .si-slider-val{ font-family:var(--mono); font-size:10px; color:var(--ink-dim); }
+      /* ---------- login gate: black & white terminal ----------
+         On load this is the ONLY thing on screen. The dashboard
+         (.wrap + full-frame stage) stays display:none until the
+         gate script verifies the password and unlocks the page. */
+      body.locked{ overflow:hidden; background:#000; min-height:100vh; min-height:100dvh; }
+      body.locked .wrap, body.locked .stage{ display:none !important; }
+      #login-gate{
+        position:fixed; inset:0; z-index:9999; background:#000; color:#fff;
+        display:flex; align-items:center; justify-content:center; padding:24px;
+        font-family:var(--mono);
+      }
+      #login-gate[hidden]{ display:none !important; }
+      .gate-terminal{ width:100%; max-width:560px; }
+      .gate-title{
+        font-size:clamp(42px, 9vw, 68px); font-weight:700; letter-spacing:-.03em;
+        line-height:1; color:#fff; text-transform:lowercase; margin:0;
+      }
+      .gate-rule{ height:1px; background:#333; margin:22px 0 18px; }
+      .gate-line{ font-size:13px; line-height:1.9; color:#a3a3a3; }
+      .gate-line b{ color:#fff; font-weight:600; }
+      .gate-promptrow{
+        display:flex; align-items:center; gap:10px; margin-top:14px;
+        border:1px solid #333; background:#000; padding:6px 12px;
+      }
+      .gate-promptrow:focus-within{ border-color:#fff; }
+      .gate-arrow{ color:#fff; font-size:17px; font-weight:700; flex:none; }
+      .gate-promptlabel{ color:#fff; font-size:14px; white-space:nowrap; flex:none; }
+      #gate-input{
+        flex:1; min-width:0; background:transparent; border:0; outline:none;
+        color:#fff; caret-color:#fff; font-family:var(--mono); font-size:17px;
+        letter-spacing:.35em; padding:8px 0; min-height:40px;
+      }
+      .gate-msg{
+        margin-top:16px; font-size:13px; letter-spacing:.08em; min-height:1.6em; color:#fff;
+      }
+      .gate-msg:empty{ visibility:hidden; }
+      .gate-msg.denied{ font-weight:700; }
+      .gate-hint{ margin-top:6px; font-size:11px; letter-spacing:.06em; color:#737373; }
+      .gate-terminal.shake{ animation:gate-shake .32s ease; }
+      @keyframes gate-shake{
+        0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-7px); }
+        50%{ transform:translateX(6px); } 75%{ transform:translateX(-3px); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .gate-terminal.shake{ animation:none !important; }
+      }
     </style>
   </head>
-  <body>
+  <body class="locked">
+    <!-- ================= LOGIN GATE ================= -->
+    <div id="login-gate" role="dialog" aria-modal="true" aria-label="Hive Mind login terminal">
+      <div class="gate-terminal" id="gate-terminal">
+        <h1 class="gate-title">hive mind</h1>
+        <div class="gate-rule" aria-hidden="true"></div>
+        <p class="gate-line">terminal — <b>authentication required</b><br />this terminal is locked. identify yourself to enter.</p>
+        <form id="gate-form" autocomplete="off">
+          <div class="gate-promptrow">
+            <span class="gate-arrow" aria-hidden="true">&gt;</span>
+            <label class="gate-promptlabel" for="gate-input">enter password:</label>
+            <input id="gate-input" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Password" />
+          </div>
+          <div class="gate-msg" id="gate-msg" aria-live="polite"></div>
+          <p class="gate-hint">type the password, then press ENTER ↵</p>
+        </form>
+      </div>
+    </div>
+    <script>
+      "use strict";
+      /* Login gate — the typed password is hashed with SHA-256 and
+         compared to the stored hash below. Only the hash lives in
+         this file, never the password itself. On a match the unlock
+         sound (unlock.mp3, sitting next to this page) plays — always,
+         even with the UI click sounds muted — and the dashboard is
+         revealed. On a miss the terminal stays up, denied. */
+      (function(){
+        var EXPECTED_HASH = "89be3adf0a5ec70201c9383b874b8494b9422f7c6a055367488fe27f85649539";
+        var gate = document.getElementById("login-gate");
+        var form = document.getElementById("gate-form");
+        var input = document.getElementById("gate-input");
+        var msg = document.getElementById("gate-msg");
+        var term = document.getElementById("gate-terminal");
+        var busy = false;
+        function focusInput(){ try { input.focus({ preventScroll: true }); } catch(e){ input.focus(); } }
+        focusInput();
+        gate.addEventListener("click", function(){ if (!busy) focusInput(); });
+        function sha256Hex(text){
+          var data = new TextEncoder().encode(text);
+          return crypto.subtle.digest("SHA-256", data).then(function(buf){
+            var bytes = new Uint8Array(buf), hex = "";
+            for (var i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
+            return hex;
+          });
+        }
+        function deny(){
+          busy = false;
+          msg.textContent = "ACCESS DENIED — incorrect password.";
+          msg.classList.add("denied");
+          input.value = "";
+          term.classList.remove("shake");
+          void term.offsetWidth;
+          term.classList.add("shake");
+          focusInput();
+        }
+        function unlock(){
+          document.body.classList.remove("locked");
+          gate.hidden = true;
+          if (gate.parentNode) gate.parentNode.removeChild(gate);
+          window.scrollTo(0, 0);
+        }
+        form.addEventListener("submit", function(ev){
+          ev.preventDefault();
+          if (busy) return;
+          var typed = input.value;
+          if (!typed) { deny(); return; }
+          busy = true;
+          msg.classList.remove("denied");
+          msg.textContent = "VERIFYING…";
+          sha256Hex(typed).then(function(hex){
+            if (hex.toLowerCase() === EXPECTED_HASH){
+              msg.textContent = "ACCESS GRANTED";
+              try {
+                var unlockSound = new Audio("unlock.mp3");
+                unlockSound.preload = "auto";
+                var p = unlockSound.play();
+                if (p && p.catch) p.catch(function(){});
+              } catch(e){}
+              setTimeout(unlock, 650);
+            } else {
+              deny();
+            }
+          }).catch(function(){ deny(); });
+        });
+      })();
+    </script>
     <div class="wrap">
 
       <!-- ================= HEADER ================= -->
