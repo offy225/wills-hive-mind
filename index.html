@@ -394,7 +394,7 @@
       .stage-title{ font-family:var(--mono); font-weight:700; font-size:15px; letter-spacing:.03em; color:#fafafa; }
       .stage-hint{ font-family:var(--mono); font-size:11px; color:var(--ink-dim); }
       .stage-close{
-        margin-left:auto; appearance:none; cursor:pointer;
+        appearance:none; cursor:pointer;
         font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.06em;
         background:#fafafa; color:#000; border:1px solid #fafafa; border-radius:7px;
         padding:11px 16px; min-height:44px;
@@ -828,6 +828,8 @@
         letter-spacing:.07em; padding:9px 12px; min-height:40px; white-space:nowrap;
       }
       .stage-panel-btn:hover{ color:var(--ink); border-color:var(--ink-faint); }
+      /* Panel button sits on the left with its sidebar; Inspector on the right with its sidebar */
+      #stage-info-btn{ margin-left:auto; }
       .stage-body{ display:flex; background:#000000 !important; }
       .stage-side{
         width:232px; flex:none; border-right:1px solid var(--line); background:#050505;
@@ -1692,9 +1694,9 @@
     <div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-labelledby="stage-title">
       <div class="stage-head">
         <div class="stage-wordmark">Will's <span class="wm-light">Hive Mind</span></div>
+        <button class="stage-panel-btn" id="stage-panel-btn" type="button" aria-expanded="true">☰ Panel</button>
         <div class="stage-title" id="stage-title">Model</div>
         <div class="stage-hint" id="stage-hint">Drag to look around · scroll or pinch to zoom</div>
-        <button class="stage-panel-btn" id="stage-panel-btn" type="button" aria-expanded="true">☰ Panel</button>
         <button class="stage-panel-btn" id="stage-info-btn" type="button" aria-expanded="true">Inspector ☰</button>
         <button class="stage-close" id="stage-close" type="button">✕ Close</button>
       </div>
