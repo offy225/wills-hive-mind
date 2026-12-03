@@ -1097,6 +1097,13 @@
       @media (prefers-reduced-motion: reduce){
         .stage-info{ transition:none !important; }
       }
+      /* ---------- sound toggle + stage inspector full controls ---------- */
+      .sound-btn[aria-pressed="true"]{ border-color:#fafafa !important; color:#fafafa !important; }
+      html.day .sound-btn[aria-pressed="true"]{ border-color:#0a0a0b !important; color:#0a0a0b !important; }
+      .stage-info .mc-btnrow{ display:flex; flex-wrap:wrap; gap:5px; }
+      .stage-info .pal-row{ margin-bottom:5px; }
+      .stage-info .si-note{ margin-top:14px; }
+      .si-slider-val{ font-family:var(--mono); font-size:10px; color:var(--ink-dim); }
     </style>
   </head>
   <body>
@@ -1119,6 +1126,7 @@
           <span class="chip bt">● <b>BACKTEST</b> · every new idea</span>
           <span class="chip">Alerts: <b>OFF</b> everywhere</span>
           <button class="chip theme-btn" id="theme-toggle" type="button" aria-pressed="false">◐ Day mode</button>
+          <button class="chip theme-btn sound-btn" id="sound-toggle" type="button" aria-pressed="true" aria-label="Toggle interface sounds">♪ Sound on</button>
         </div>
         <div class="freshline">
           <span>Scoreboard lanes refetch every 60s · next check in <span id="countdown">60</span>s</span>
@@ -1698,6 +1706,7 @@
         <div class="stage-title" id="stage-title">Model</div>
         <div class="stage-hint" id="stage-hint">Drag to look around · scroll or pinch to zoom</div>
         <button class="stage-panel-btn" id="stage-info-btn" type="button" aria-expanded="true">Inspector ☰</button>
+        <button class="stage-panel-btn sound-btn" id="stage-sound-toggle" type="button" aria-pressed="true" aria-label="Toggle interface sounds">♪ Sound on</button>
         <button class="stage-close" id="stage-close" type="button">✕ Close</button>
       </div>
       <div class="stage-body">
@@ -1727,7 +1736,82 @@
           <input class="mc-slider si-slider" data-k="drift" type="range" min="0" max="200" value="100" aria-label="Drift amount" />
           <div class="mc-sub">Glow intensity <span class="mc-speedval" id="si-glow-val">100%</span></div>
           <input class="mc-slider si-slider" data-k="glow" type="range" min="0" max="220" value="100" aria-label="Glow intensity" />
-          <p class="si-note">Pull the <b>left edge</b> of this sidebar to make it wider or narrower — the model in the main frame resizes with it. <b>Inspector</b> above hides it; the edge tab brings it back.</p>
+          <div class="si-k">Anatomy — mindsight</div>
+          <input class="mc-slider" id="si-mindsight" type="range" min="70" max="130" value="100" aria-label="Mindsight — spread of the particle brain" />
+          <div class="si-k">Explore — sort into</div>
+          <div class="mc-btnrow" id="si-orders">
+            <button class="mc-btn" type="button" data-order="size" aria-pressed="true">Records</button>
+            <button class="mc-btn" type="button" data-order="notes" aria-pressed="false">Notes</button>
+            <button class="mc-btn" type="button" data-order="name" aria-pressed="false">Name</button>
+          </div>
+          <div class="mc-sub">Size by</div>
+          <div class="mc-btnrow" id="si-sizeby">
+            <button class="mc-btn" type="button" data-sizeby="records" aria-pressed="true">Records</button>
+            <button class="mc-btn" type="button" data-sizeby="notes" aria-pressed="false">Notes</button>
+            <button class="mc-btn" type="button" data-sizeby="same" aria-pressed="false">Same size</button>
+          </div>
+          <div class="si-k">Explore — filter</div>
+          <div class="mc-sub">Sources</div>
+          <div class="mc-btnrow" id="si-ranges">
+            <button class="mc-btn" type="button" data-range="all" aria-pressed="true">All spaces</button>
+            <button class="mc-btn" type="button" data-range="trading" aria-pressed="false">Trading</button>
+            <button class="mc-btn" type="button" data-range="crew" aria-pressed="false">Crew &amp; ideas</button>
+          </div>
+          <div class="mc-sub">Smallest space shown <span class="si-slider-val" id="si-minrec-val">all</span></div>
+          <input class="mc-slider" id="si-minrec" type="range" min="0" max="304" step="1" value="0" aria-label="Filter — spaces with fewer records than this fade to a ghost" />
+          <div class="si-k">What shows</div>
+          <div class="mc-btnrow" id="si-shows">
+            <button class="mc-btn" type="button" data-show="colour" aria-pressed="true">Colour</button>
+            <button class="mc-btn" type="button" data-show="links" aria-pressed="true">Links</button>
+            <button class="mc-btn" type="button" data-show="labels" aria-pressed="true">Labels</button>
+          </div>
+          <div class="si-k">Motion — toggles</div>
+          <div class="mc-btnrow" id="si-motion">
+            <button class="mc-btn" type="button" data-motion="rotate" aria-pressed="true">Auto-rotate</button>
+            <button class="mc-btn" type="button" data-motion="drift" aria-pressed="true">Drift</button>
+            <button class="mc-btn" type="button" data-motion="glow" aria-pressed="true">Glow</button>
+            <button class="mc-btn" type="button" data-motion="ease" aria-pressed="true">Ease motion</button>
+          </div>
+          <div class="si-k">View — camera &amp; dots</div>
+          <div class="mc-sub">Field of view <span class="si-slider-val" id="si-fov-val">100%</span></div>
+          <input class="mc-slider" id="si-fov" type="range" min="70" max="140" value="100" aria-label="Field of view — how wide the camera sees the field" />
+          <div class="mc-sub">Angle <span class="si-slider-val" id="si-angle-val">0°</span></div>
+          <input class="mc-slider" id="si-angle" type="range" min="-25" max="25" value="0" aria-label="Camera angle — tilt of the field" />
+          <div class="mc-sub">Render quality</div>
+          <div class="mc-btnrow" id="si-quality">
+            <button class="mc-btn" type="button" data-quality="2" aria-pressed="true">High</button>
+            <button class="mc-btn" type="button" data-quality="1.5" aria-pressed="false">Balanced</button>
+            <button class="mc-btn" type="button" data-quality="1" aria-pressed="false">Fast</button>
+          </div>
+          <div class="mc-sub">Point size <span class="si-slider-val" id="si-dotsize-val">100%</span></div>
+          <input class="mc-slider" id="si-dotsize" type="range" min="50" max="200" value="100" aria-label="Point size — how big each dot is drawn" />
+          <div class="mc-sub">Brightness <span class="si-slider-val" id="si-bright-val">100%</span></div>
+          <input class="mc-slider" id="si-bright" type="range" min="40" max="160" value="100" aria-label="Brightness — how bright the dots burn" />
+          <div class="mc-sub">Saturation · region colour <span class="si-slider-val" id="si-sat-val">100%</span></div>
+          <input class="mc-slider" id="si-sat" type="range" min="0" max="180" value="100" aria-label="Saturation — how strong the spaces' colours are" />
+          <div class="mc-sub">Fibres — the web between dots</div>
+          <div class="mc-btnrow" id="si-fibres">
+            <button class="mc-btn" type="button" data-fibre="0" aria-pressed="false">Off</button>
+            <button class="mc-btn" type="button" data-fibre="1" aria-pressed="false">Light</button>
+            <button class="mc-btn" type="button" data-fibre="2" aria-pressed="true">Web</button>
+            <button class="mc-btn" type="button" data-fibre="3" aria-pressed="false">Dense</button>
+          </div>
+          <div class="mc-sub">Field furniture</div>
+          <div class="mc-btnrow" id="si-viewtoggles">
+            <button class="mc-btn" type="button" data-view="regions" aria-pressed="false">Region rings</button>
+            <button class="mc-btn" type="button" data-view="body" aria-pressed="true">Body · spine</button>
+            <button class="mc-btn" type="button" data-view="bloom" aria-pressed="true">Bloom</button>
+          </div>
+          <div class="si-k">Brain colour — palette</div>
+          <div id="si-palettes">
+            <button class="pal-row" type="button" data-palette="default" aria-pressed="true"><span class="pal-nm">Default</span><span class="pal-sw" style="background:linear-gradient(90deg,#f87171,#fb923c,#fbbf24,#34d399,#22d3ee,#818cf8,#f472b6)"></span></button>
+            <button class="pal-row" type="button" data-palette="prism" aria-pressed="false"><span class="pal-nm">Prism</span><span class="pal-sw" style="background:linear-gradient(90deg,#f43f5e,#f97316,#eab308,#22c55e,#06b6d4,#6366f1,#d946ef)"></span></button>
+            <button class="pal-row" type="button" data-palette="aurora" aria-pressed="false"><span class="pal-nm">Aurora</span><span class="pal-sw" style="background:linear-gradient(90deg,#34d399,#2dd4bf,#22d3ee,#60a5fa,#a78bfa,#34c77b,#67e8f9)"></span></button>
+            <button class="pal-row" type="button" data-palette="chat" aria-pressed="false"><span class="pal-nm">Chat</span><span class="pal-sw" style="background:linear-gradient(90deg,#fb7185,#fb923c,#fde047,#f472b6,#c084fc,#60a5fa,#2dd4bf)"></span></button>
+            <button class="pal-row" type="button" data-palette="glow" aria-pressed="false"><span class="pal-nm">Glow</span><span class="pal-sw" style="background:linear-gradient(90deg,#ff2d95,#ff7800,#ffeb00,#00ff8c,#00d2ff,#7850ff,#ff00ff)"></span></button>
+            <button class="pal-row" type="button" data-palette="solar" aria-pressed="false"><span class="pal-nm">Solar</span><span class="pal-sw" style="background:linear-gradient(90deg,#b91c1c,#ea580c,#f59e0b,#eab308,#fbbf24,#d97706,#991b1b)"></span></button>
+          </div>
+          <p class="si-note">Every control in this inspector drives the model in the main frame live — form, nature, brain colour and palette, sort, size, filters, field of view, angle and point size, exactly as in the zoomed-out inspector, and the two stay in sync. Pull the <b>left edge</b> of this sidebar to make it wider or narrower — the model in the main frame resizes with it. <b>Inspector</b> above hides it; the edge tab brings it back.</p>
         </aside>
       </div>
       <div class="stage-foot" id="stage-foot">The same live model, full frame.</div>
@@ -7192,6 +7276,305 @@
           var stageEl2 = document.getElementById("stage");
           if (vc && stageEl2 && stageEl2.hidden && typeof openStage === "function") openStage(vc, null);
         }, 400);
+      })();
+    </script>
+    <script>
+      "use strict";
+      /* ============================================================
+         SOUND — smooth, modern UI sounds, synthesised live.
+         No audio files, no retro square-wave bleeps: every sound is
+         a soft sine / triangle tone with a fast attack, a smooth
+         exponential decay and a gentle low-pass, kept quiet so
+         clicking around, editing and switching feels tactile
+         without ever getting annoying. The context only starts on
+         the first real gesture (browser rule), and the Sound
+         toggles in the top bar and the full-frame header mute it.
+         ============================================================ */
+      (function(){
+        var sfxOn = true, actx = null, master = null, lastTick = 0;
+        function ensureCtx(){
+          if (actx) { if (actx.state === "suspended") actx.resume(); return actx; }
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          try {
+            actx = new AC();
+            master = actx.createGain(); master.gain.value = 0.55;
+            var lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4200; lp.Q.value = 0.4;
+            master.connect(lp); lp.connect(actx.destination);
+          } catch(e){ actx = null; }
+          return actx;
+        }
+        function tone(f0, f1, dur, type, vol, delay){
+          if (!sfxOn || !ensureCtx()) return;
+          var t0 = actx.currentTime + (delay || 0);
+          var o = actx.createOscillator(), g = actx.createGain();
+          o.type = type || "sine";
+          o.frequency.setValueAtTime(f0, t0);
+          o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t0 + dur);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          o.connect(g); g.connect(master);
+          o.start(t0); o.stop(t0 + dur + 0.03);
+        }
+        function play(kind){
+          if (!sfxOn) return;
+          if (kind === "tap"){ tone(640, 470, 0.09, "sine", 0.10); tone(1280, 940, 0.05, "sine", 0.03); }
+          else if (kind === "select"){ tone(540, 540, 0.07, "sine", 0.08); tone(810, 810, 0.10, "sine", 0.07, 0.055); }
+          else if (kind === "on"){ tone(660, 920, 0.11, "sine", 0.09); }
+          else if (kind === "off"){ tone(520, 340, 0.11, "sine", 0.08); }
+          else if (kind === "tab"){ tone(430, 640, 0.12, "triangle", 0.07); }
+          else if (kind === "expand"){ tone(260, 880, 0.30, "sine", 0.08); tone(520, 1320, 0.24, "sine", 0.03, 0.05); }
+          else if (kind === "close"){ tone(760, 300, 0.22, "sine", 0.07); }
+          else if (kind === "all"){ [523, 659, 784].forEach(function(f, i){ tone(f, f, 0.14, "sine", 0.07, i * 0.06); }); }
+          else if (kind === "tick"){ tone(980, 900, 0.035, "sine", 0.035); }
+        }
+        window.__sfxPlay = play;
+        document.addEventListener("pointerdown", function(){ if (sfxOn) ensureCtx(); }, { passive: true });
+        /* sliders: a soft tick while they move, throttled so a long
+           drag is a smooth patter, never a buzz */
+        document.addEventListener("input", function(ev){
+          var t = ev.target;
+          if (!t || t.tagName !== "INPUT" || t.type !== "range") return;
+          var now = performance.now();
+          if (now - lastTick < 75) return;
+          lastTick = now; play("tick");
+        });
+        document.addEventListener("change", function(ev){
+          var t = ev.target;
+          if (t && t.tagName === "INPUT" && t.type === "range") play("select");
+        });
+        document.addEventListener("click", function(ev){
+          var el = ev.target && ev.target.closest ? ev.target.closest("button, [role='button'], select, .tile, canvas") : null;
+          if (!el) return;
+          if (el.classList.contains("sound-btn")) return; /* the toggles speak for themselves below */
+          if (el.id === "stage-close"){ play("close"); return; }
+          if (el.classList.contains("expand-btn") || el.id === "vz-expand"){ play("expand"); return; }
+          if (el.id === "mc-showall" || el.id === "si-all" || el.id === "vf-all"){ play("all"); return; }
+          if (el.classList.contains("tab-btn")){ play("tab"); return; }
+          if (el.classList.contains("mc-btn") || el.classList.contains("pal-row")){
+            play(el.getAttribute("aria-pressed") === "true" ? "on" : "off"); return;
+          }
+          if (el.classList.contains("sort-btn") || el.classList.contains("vitem") || el.classList.contains("folder-row") || el.classList.contains("ss-row")){
+            play(el.getAttribute("aria-pressed") === "true" || el.classList.contains("on") || el.getAttribute("aria-selected") === "true" ? "select" : "tap"); return;
+          }
+          play("tap");
+        });
+        function syncToggles(){
+          var btns = document.querySelectorAll(".sound-btn");
+          for (var i = 0; i < btns.length; i++){
+            btns[i].setAttribute("aria-pressed", sfxOn ? "true" : "false");
+            btns[i].textContent = sfxOn ? "♪ Sound on" : "♪ Sound off";
+          }
+        }
+        var toggles = document.querySelectorAll(".sound-btn");
+        for (var i = 0; i < toggles.length; i++){
+          toggles[i].addEventListener("click", function(){
+            sfxOn = !sfxOn;
+            syncToggles();
+            if (sfxOn) play("on");
+          });
+        }
+        syncToggles();
+      })();
+      /* ============================================================
+         FULL-FRAME INSPECTOR — the complete control set.
+         Everything the zoomed-out inspector can change can now be
+         changed with the model at full frame: brain colour and
+         palette, nature (above, with form), sort into, size by,
+         sources, smallest space, what shows, motion toggles,
+         field of view, angle, point size, brightness, saturation,
+         fibres and field furniture. Global settings go through the
+         same MC_VIEW / MC_MOTION state the page inspector uses
+         (applyMcSettings pushes them into every live field,
+         including the stage model), per-field settings land on the
+         stage model and the page's viewer model together, and the
+         two inspectors keep each other's buttons and sliders in
+         sync — change it in either place, it reads the same in both.
+         ============================================================ */
+      (function(){
+        if (typeof MODELS === "undefined") return;
+        function byId(id){ return document.getElementById(id); }
+        function stageCorpus(){
+          return (typeof stageModel !== "undefined" && stageModel && stageModel.type === "corpus") ? stageModel : null;
+        }
+        function viewerCorpus(){
+          for (var i = 0; i < MODELS.length; i++)
+            if (MODELS[i].c && MODELS[i].c.id === "viewer-canvas" && MODELS[i].type === "corpus") return MODELS[i];
+          return null;
+        }
+        function targets(){
+          var out = [], s = stageCorpus(), v = viewerCorpus();
+          if (s) out.push(s);
+          if (v && out.indexOf(v) < 0) out.push(v);
+          return out;
+        }
+        function redrawStage(){
+          var s = (typeof stageModel !== "undefined") ? stageModel : null;
+          if (s && s.w && typeof drawModel === "function") drawModel(s, 0.016);
+          var v = viewerCorpus();
+          if (v && v.w && typeof drawModel === "function") drawModel(v, 0.016);
+        }
+        function refitAll(){
+          if (typeof fitModel !== "function") return;
+          for (var i = 0; i < MODELS.length; i++){ fitModel(MODELS[i]); if (MODELS[i].w) drawModel(MODELS[i], 0.016); }
+        }
+        function pressVal(sel, attr, val){
+          var bs = document.querySelectorAll(sel);
+          for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute(attr) === String(val) ? "true" : "false");
+        }
+        function pressToggle(sel, attr, val, on){
+          var bs = document.querySelectorAll(sel);
+          for (var i = 0; i < bs.length; i++)
+            if (bs[i].getAttribute(attr) === String(val)) bs[i].setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        function bindRow(rowId, mainSel, attr, apply){
+          var row = byId(rowId);
+          if (!row) return;
+          var btns = row.querySelectorAll(".mc-btn, .pal-row");
+          for (var i = 0; i < btns.length; i++){
+            (function(btn){
+              btn.addEventListener("click", function(){
+                var v = btn.getAttribute(attr);
+                apply(v, btn);
+                pressVal("#" + rowId + " .mc-btn, #" + rowId + " .pal-row", attr, v);
+                if (mainSel) pressVal(mainSel, attr, v);
+                redrawStage();
+              });
+            })(btns[i]);
+          }
+        }
+        function bindToggleRow(rowId, mainSel, attr, apply){
+          var row = byId(rowId);
+          if (!row) return;
+          var btns = row.querySelectorAll(".mc-btn");
+          for (var i = 0; i < btns.length; i++){
+            (function(btn){
+              btn.addEventListener("click", function(){
+                var on = btn.getAttribute("aria-pressed") !== "true";
+                btn.setAttribute("aria-pressed", on ? "true" : "false");
+                if (mainSel) pressToggle(mainSel, attr, btn.getAttribute(attr), on);
+                apply(btn.getAttribute(attr), on);
+                redrawStage();
+              });
+            })(btns[i]);
+          }
+        }
+        bindRow("si-orders", "#mc-orders .mc-btn", "data-order", function(v){
+          targets().forEach(function(m){ m.order = v; if (typeof corpusLayout === "function") corpusLayout(m); m.energy = 1; });
+        });
+        bindRow("si-sizeby", "#mc-sizeby .mc-btn", "data-sizeby", function(v){
+          if (typeof MC_VIEW !== "undefined"){ MC_VIEW.sizeBy = v; applyMcSettings(); }
+        });
+        bindRow("si-ranges", "#mc-ranges .mc-btn", "data-range", function(v){
+          targets().forEach(function(m){ m.range = v; m.energy = 1; });
+        });
+        bindRow("si-quality", "#mc-quality .mc-btn", "data-quality", function(v){
+          window.MC_DPR = parseFloat(v);
+          refitAll();
+        });
+        bindRow("si-fibres", "#mc-fibres .mc-btn", "data-fibre", function(v){
+          if (typeof MC_VIEW !== "undefined"){ MC_VIEW.fibre = parseInt(v, 10); applyMcSettings(); }
+        });
+        bindRow("si-palettes", "#mc-palettes .pal-row", "data-palette", function(v){
+          if (typeof MC_VIEW !== "undefined"){ MC_VIEW.palette = v; applyMcSettings(); }
+        });
+        bindToggleRow("si-shows", "#mc-shows .mc-btn", "data-show", function(k, on){
+          targets().forEach(function(m){
+            if (k === "colour") m.showColour = on;
+            if (k === "links") m.showLinks = on;
+            if (k === "labels") m.showLabels = on;
+          });
+        });
+        bindToggleRow("si-motion", "#mc-motion .mc-btn", "data-motion", function(k, on){
+          if (typeof MC_MOTION === "undefined") return;
+          if (k === "rotate") MC_MOTION.rotate = on;
+          if (k === "drift") MC_MOTION.drift = on;
+          if (k === "glow") MC_MOTION.glow = on;
+          if (k === "ease") MC_MOTION.ease = on;
+          applyMcSettings();
+        });
+        bindToggleRow("si-viewtoggles", "#mc-viewtoggles .mc-btn", "data-view", function(k, on){
+          if (typeof MC_VIEW === "undefined") return;
+          if (k === "regions") MC_VIEW.regions = on;
+          if (k === "body") MC_VIEW.body = on;
+          if (k === "bloom") MC_VIEW.bloom = on;
+          applyMcSettings();
+        });
+        /* sliders: each one drives its global (or the target
+           fields), updates its own value label, and mirrors its
+           value into the page inspector's matching slider + label */
+        function bindSlider(id, valId, fmt, apply, mainId, mainValId){
+          var s = byId(id), lab = byId(valId);
+          if (!s) return;
+          s.addEventListener("input", function(){
+            var v = parseInt(s.value, 10);
+            if (lab) lab.textContent = fmt(v);
+            apply(v);
+            var main = mainId ? byId(mainId) : null;
+            if (main && main.value !== s.value) main.value = s.value;
+            var mlab = mainValId ? byId(mainValId) : null;
+            if (mlab) mlab.textContent = fmt(v);
+            if (typeof applyMcSettings === "function") applyMcSettings();
+            redrawStage();
+          });
+        }
+        var pctFmt = function(v){ return v + "%"; };
+        bindSlider("si-mindsight", null, pctFmt, function(v){
+          targets().forEach(function(m){ m.spread = v / 100; });
+        }, "mc-mindsight", null);
+        bindSlider("si-minrec", "si-minrec-val", function(v){ return v === 0 ? "all" : "≥ " + v + " records"; }, function(v){
+          if (typeof MC_VIEW !== "undefined") MC_VIEW.minRec = v;
+          targets().forEach(function(m){ m.minRec = v; });
+        }, "mc-minrec", "mc-minrec-val");
+        bindSlider("si-fov", "si-fov-val", pctFmt, function(v){ if (typeof MC_VIEW !== "undefined") MC_VIEW.fov = v / 100; }, "mc-fov", "mc-fov-val");
+        bindSlider("si-angle", "si-angle-val", function(v){ return v + "°"; }, function(v){ if (typeof MC_VIEW !== "undefined") MC_VIEW.angle = v * 0.01; }, "mc-angle", "mc-angle-val");
+        bindSlider("si-dotsize", "si-dotsize-val", pctFmt, function(v){ if (typeof MC_VIEW !== "undefined") MC_VIEW.dotSize = v / 100; }, "mc-dotsize", "mc-dotsize-val");
+        bindSlider("si-bright", "si-bright-val", pctFmt, function(v){ if (typeof MC_VIEW !== "undefined") MC_VIEW.bright = v / 100; }, "mc-bright", "mc-bright-val");
+        bindSlider("si-sat", "si-sat-val", pctFmt, function(v){ if (typeof MC_VIEW !== "undefined") MC_VIEW.sat = v / 100; }, "mc-sat", "mc-sat-val");
+        /* sync the whole stage inspector from live state — run
+           every time the full-frame view opens */
+        function syncStageControls(){
+          var t = targets()[0];
+          if (typeof MC_VIEW !== "undefined"){
+            pressVal("#si-sizeby .mc-btn", "data-sizeby", MC_VIEW.sizeBy);
+            pressVal("#si-fibres .mc-btn", "data-fibre", MC_VIEW.fibre);
+            pressVal("#si-palettes .pal-row", "data-palette", MC_VIEW.palette);
+            pressToggle("#si-viewtoggles .mc-btn", "data-view", "regions", !!MC_VIEW.regions);
+            pressToggle("#si-viewtoggles .mc-btn", "data-view", "body", !!MC_VIEW.body);
+            pressToggle("#si-viewtoggles .mc-btn", "data-view", "bloom", !!MC_VIEW.bloom);
+            var set = function(id, valId, v, fmt){ var s = byId(id); if (s) s.value = Math.round(v); var l = byId(valId); if (l) l.textContent = fmt(Math.round(v)); };
+            set("si-fov", "si-fov-val", MC_VIEW.fov * 100, pctFmt);
+            set("si-angle", "si-angle-val", MC_VIEW.angle * 100, function(v){ return v + "°"; });
+            set("si-dotsize", "si-dotsize-val", MC_VIEW.dotSize * 100, pctFmt);
+            set("si-bright", "si-bright-val", MC_VIEW.bright * 100, pctFmt);
+            set("si-sat", "si-sat-val", MC_VIEW.sat * 100, pctFmt);
+            set("si-minrec", "si-minrec-val", MC_VIEW.minRec || 0, function(v){ return v === 0 ? "all" : "≥ " + v + " records"; });
+            var q = window.MC_DPR || 2;
+            pressVal("#si-quality .mc-btn", "data-quality", q);
+          }
+          if (typeof MC_MOTION !== "undefined"){
+            pressToggle("#si-motion .mc-btn", "data-motion", "rotate", !!MC_MOTION.rotate);
+            pressToggle("#si-motion .mc-btn", "data-motion", "drift", !!MC_MOTION.drift);
+            pressToggle("#si-motion .mc-btn", "data-motion", "glow", !!MC_MOTION.glow);
+            pressToggle("#si-motion .mc-btn", "data-motion", "ease", !!MC_MOTION.ease);
+          }
+          if (t){
+            pressVal("#si-orders .mc-btn", "data-order", t.order || "size");
+            pressVal("#si-ranges .mc-btn", "data-range", t.range || "all");
+            pressToggle("#si-shows .mc-btn", "data-show", "colour", t.showColour !== false);
+            pressToggle("#si-shows .mc-btn", "data-show", "links", t.showLinks !== false);
+            pressToggle("#si-shows .mc-btn", "data-show", "labels", t.showLabels !== false);
+            var ms = byId("si-mindsight");
+            if (ms) ms.value = Math.round((t.spread || 1) * 100);
+          }
+        }
+        window.__syncStageControls = syncStageControls;
+        if (typeof openStage === "function"){
+          var origOpen = openStage;
+          openStage = function(src, btn){ origOpen(src, btn); setTimeout(syncStageControls, 0); setTimeout(syncStageControls, 150); };
+        }
+        syncStageControls();
       })();
     </script>
   </body>
