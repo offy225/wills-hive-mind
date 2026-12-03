@@ -1186,9 +1186,35 @@
         var msg = document.getElementById("gate-msg");
         var term = document.getElementById("gate-terminal");
         var busy = false;
+        var unlockSound = null;
+        /* iOS Safari only lets audio start inside a real user gesture.
+           The password check below is async (SHA-256), so by the time
+           play() runs after a match, the Enter tap no longer counts
+           as a gesture and the sound is silently blocked. Prime the
+           element synchronously inside the gesture instead: play()
+           then pause() right away — nothing is heard, but the element
+           is now unlocked, so the real play() after a correct
+           password is allowed. Priming never plays the sound for a
+           wrong password: it stays paused at 0 until a match. */
+        function primeUnlockSound(){
+          try {
+            if (!unlockSound){
+              unlockSound = new Audio("unlock.mp3");
+              unlockSound.preload = "auto";
+            }
+            var p = unlockSound.play();
+            if (p && p.catch) p.catch(function(){});
+            unlockSound.pause();
+            unlockSound.currentTime = 0;
+          } catch(e){}
+        }
         function focusInput(){ try { input.focus({ preventScroll: true }); } catch(e){ input.focus(); } }
         focusInput();
-        gate.addEventListener("click", function(){ if (!busy) focusInput(); });
+        gate.addEventListener("click", function(){ primeUnlockSound(); if (!busy) focusInput(); });
+        gate.addEventListener("touchend", primeUnlockSound, { passive: true });
+        input.addEventListener("keydown", function(ev){
+          if (ev.key === "Enter" || ev.keyCode === 13) primeUnlockSound();
+        });
         function sha256Hex(text){
           var data = new TextEncoder().encode(text);
           return crypto.subtle.digest("SHA-256", data).then(function(buf){
@@ -1216,6 +1242,7 @@
         form.addEventListener("submit", function(ev){
           ev.preventDefault();
           if (busy) return;
+          primeUnlockSound();
           var typed = input.value;
           if (!typed) { deny(); return; }
           busy = true;
@@ -1225,8 +1252,11 @@
             if (hex.toLowerCase() === EXPECTED_HASH){
               msg.textContent = "ACCESS GRANTED";
               try {
-                var unlockSound = new Audio("unlock.mp3");
-                unlockSound.preload = "auto";
+                if (!unlockSound){
+                  unlockSound = new Audio("unlock.mp3");
+                  unlockSound.preload = "auto";
+                }
+                unlockSound.currentTime = 0;
                 var p = unlockSound.play();
                 if (p && p.catch) p.catch(function(){});
               } catch(e){}
