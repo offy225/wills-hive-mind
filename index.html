@@ -1126,7 +1126,7 @@
           <span class="chip bt">● <b>BACKTEST</b> · every new idea</span>
           <span class="chip">Alerts: <b>OFF</b> everywhere</span>
           <button class="chip theme-btn" id="theme-toggle" type="button" aria-pressed="false">◐ Day mode</button>
-          <button class="chip theme-btn sound-btn" id="sound-toggle" type="button" aria-pressed="true" aria-label="Toggle interface sounds">♪ Sound on</button>
+          <button class="chip theme-btn sound-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Toggle interface sounds">♪ Sound off</button>
         </div>
         <div class="freshline">
           <span>Scoreboard lanes refetch every 60s · next check in <span id="countdown">60</span>s</span>
@@ -1706,7 +1706,7 @@
         <div class="stage-title" id="stage-title">Model</div>
         <div class="stage-hint" id="stage-hint">Drag to look around · scroll or pinch to zoom</div>
         <button class="stage-panel-btn" id="stage-info-btn" type="button" aria-expanded="true">Inspector ☰</button>
-        <button class="stage-panel-btn sound-btn" id="stage-sound-toggle" type="button" aria-pressed="true" aria-label="Toggle interface sounds">♪ Sound on</button>
+        <button class="stage-panel-btn sound-btn" id="stage-sound-toggle" type="button" aria-pressed="false" aria-label="Toggle interface sounds">♪ Sound off</button>
         <button class="stage-close" id="stage-close" type="button">✕ Close</button>
       </div>
       <div class="stage-body">
@@ -7286,12 +7286,13 @@
          a soft sine / triangle tone with a fast attack, a smooth
          exponential decay and a gentle low-pass, kept quiet so
          clicking around, editing and switching feels tactile
-         without ever getting annoying. The context only starts on
-         the first real gesture (browser rule), and the Sound
-         toggles in the top bar and the full-frame header mute it.
+         without ever getting annoying. Sounds are OFF by default —
+         the dashboard loads silent — and the Sound toggles in the
+         top bar and the full-frame header turn them back on. The
+         context only starts on the first real gesture (browser rule).
          ============================================================ */
       (function(){
-        var sfxOn = true, actx = null, master = null, lastTick = 0;
+        var sfxOn = false, actx = null, master = null, lastTick = 0;
         function ensureCtx(){
           if (actx) { if (actx.state === "suspended") actx.resume(); return actx; }
           var AC = window.AudioContext || window.webkitAudioContext;
