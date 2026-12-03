@@ -770,6 +770,7 @@
       }
       .mc-fieldbar button:hover{ color:var(--ink); border-color:var(--line2); }
       .mc-fieldbar .fb-nat{ font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+      .mc-fieldbar .fb-clock{ font-size:9px; letter-spacing:.08em; text-transform:uppercase; border-left:1px solid var(--line2) !important; }
       .v-fieldbar{
         position:absolute; bottom:14px; left:50%; transform:translateX(-50%); z-index:4;
         display:flex; align-items:center; gap:2px;
@@ -786,12 +787,6 @@
       }
       .v-fieldbar button:hover{ color:var(--ink); border-color:var(--line2); }
       .v-fieldbar .vf-nat{ font-size:9.5px; letter-spacing:.07em; text-transform:uppercase; }
-      .v-fieldbar .vf-iso{
-        display:flex; align-items:center; gap:5px; font-family:var(--mono); font-size:10px; color:var(--ink);
-        border-left:1px solid var(--line2); padding-left:8px; margin-left:4px; white-space:nowrap;
-      }
-      .v-fieldbar .vf-iso[hidden]{ display:none !important; }
-      .v-fieldbar .vf-iso button{ min-height:24px; padding:2px 6px; font-size:10px; }
       /* ---------- sidebar toggle: home viewer + full-frame stage ----------
          The panel of models and feeders is a sidebar you can swipe
          away; the model takes the whole frame when it goes. */
@@ -849,6 +844,8 @@
         padding:7px 2px; color:var(--ink-dim); font-size:12.5px; text-align:left; min-height:32px;
       }
       .ss-row:hover{ color:var(--ink); }
+      .ss-row.ss-static{ cursor:default; }
+      .ss-row.ss-static:hover{ color:var(--ink-dim); }
       .ss-row.on{ color:var(--ink); }
       .ss-row .fdot{ width:7px; height:7px; border-radius:50%; flex:none; }
       .ss-row .fcount{ margin-left:auto; font-family:var(--mono); font-size:11px; color:var(--ink-faint); }
@@ -910,14 +907,6 @@
       .mc-allbtn .rbow{ width:34px; height:4px; flex:none;
         background:linear-gradient(90deg,#f87171,#fb923c,#fbbf24,#34d399,#22d3ee,#818cf8,#f472b6); }
       html.day .mc-allbtn{ background:#0a0a0b; color:#fff; border-color:#0a0a0b; }
-      .v-fieldbar .vf-all{
-        font-size:9.5px; letter-spacing:.07em; text-transform:uppercase; font-weight:700; color:var(--ink);
-        border-left:1px solid var(--line2); padding-left:8px; margin-left:4px; white-space:nowrap;
-      }
-      .v-fieldbar .vf-all:hover{ border-color:var(--line2); }
-      .mc-fieldbar .fb-all{
-        font-size:9px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:var(--ink);
-      }
       .mc-fieldbar button[hidden]{ display:none !important; }
       .v-hover{
         z-index:4; pointer-events:none; transform:translate(12px, 14px);
@@ -939,15 +928,13 @@
       html.day .pal-row[aria-pressed="true"]{ border-color:#0a0a0b; }
       .pal-row .pal-sw{ flex:1; height:8px; display:block; }
       .pal-row .pal-nm{ flex:none; width:52px; text-align:left; }
-      /* folder / region rows are buttons now: tap one to isolate it */
-      button.folder-row{
-        appearance:none; cursor:pointer; background:transparent; border:0; width:100%; text-align:left;
-        font-family:var(--sans); padding:5px 2px; min-height:30px;
-      }
-      button.folder-row:hover{ color:var(--ink); }
-      button.folder-row.on{ color:var(--ink); }
-      button.folder-row.on .fname{ font-weight:700; }
-      button.folder-row.allrow{ border-bottom:1px solid var(--line); margin-bottom:5px; padding-bottom:8px; color:var(--ink); font-weight:700; }
+      /* folder / region rows are a plain legend, not controls:
+         nothing in the spaces list is clickable, so no tap can ever
+         isolate one space and leave the field stuck on it */
+      .folder-row{ padding:5px 2px; min-height:30px; }
+      .folder-row.on{ color:var(--ink); }
+      .folder-row.on .fname{ font-weight:700; }
+      .folder-row.allrow{ border-bottom:1px solid var(--line); margin-bottom:5px; padding-bottom:8px; color:var(--ink); font-weight:700; }
       /* ---------- drag to rearrange (Obsidian-style) ---------- */
       .panel, .crew-card, .idea{ position:relative; }
       .drag-grip{
@@ -1319,27 +1306,27 @@
           </div>
           <div class="vside-foot mc-folders">
             <div class="mc-glabel">Brain regions · Spaces</div>
-            <button class="folder-row allrow" type="button" data-ci="-1"><span class="fdot" style="background:linear-gradient(90deg,#f87171,#fbbf24,#34d399,#22d3ee,#818cf8,#f472b6)"></span><span class="fname">All spaces — every colour on</span><span class="fcount">397</span></button>
-            <button class="folder-row" type="button" data-ci="0"><span class="fdot" style="background:#f87171"></span><span class="fname">Tonight's Board</span><span class="fcount">22</span></button>
-            <button class="folder-row" type="button" data-ci="1"><span class="fdot" style="background:#fb923c"></span><span class="fname">FUTUREZ</span><span class="fcount">3</span></button>
-            <button class="folder-row" type="button" data-ci="2"><span class="fdot" style="background:#fbbf24"></span><span class="fname">BANKZ</span><span class="fcount">29</span></button>
-            <button class="folder-row" type="button" data-ci="3"><span class="fdot" style="background:#34d399"></span><span class="fname">PLUGG</span><span class="fcount">304</span></button>
-            <button class="folder-row" type="button" data-ci="4"><span class="fdot" style="background:#22d3ee"></span><span class="fname">Hummingbot</span><span class="fcount">29</span></button>
-            <button class="folder-row" type="button" data-ci="5"><span class="fdot" style="background:#818cf8"></span><span class="fname">The Crew</span><span class="fcount">4</span></button>
-            <button class="folder-row" type="button" data-ci="6"><span class="fdot" style="background:#f472b6"></span><span class="fname">Ideas Board</span><span class="fcount">6</span></button>
-            <div class="folder-note">SPACES 7 · NOTES 27 · RECORDS 397 — counts are the numbers the sections below report. Tap a region to isolate it in the field; tap All spaces to bring every colour back.</div>
+            <div class="folder-row allrow" data-ci="-1"><span class="fdot" style="background:linear-gradient(90deg,#f87171,#fbbf24,#34d399,#22d3ee,#818cf8,#f472b6)"></span><span class="fname">All spaces — every colour on</span><span class="fcount">397</span></div>
+            <div class="folder-row" data-ci="0"><span class="fdot" style="background:#f87171"></span><span class="fname">Tonight's Board</span><span class="fcount">22</span></div>
+            <div class="folder-row" data-ci="1"><span class="fdot" style="background:#fb923c"></span><span class="fname">FUTUREZ</span><span class="fcount">3</span></div>
+            <div class="folder-row" data-ci="2"><span class="fdot" style="background:#fbbf24"></span><span class="fname">BANKZ</span><span class="fcount">29</span></div>
+            <div class="folder-row" data-ci="3"><span class="fdot" style="background:#34d399"></span><span class="fname">PLUGG</span><span class="fcount">304</span></div>
+            <div class="folder-row" data-ci="4"><span class="fdot" style="background:#22d3ee"></span><span class="fname">Hummingbot</span><span class="fcount">29</span></div>
+            <div class="folder-row" data-ci="5"><span class="fdot" style="background:#818cf8"></span><span class="fname">The Crew</span><span class="fcount">4</span></div>
+            <div class="folder-row" data-ci="6"><span class="fdot" style="background:#f472b6"></span><span class="fname">Ideas Board</span><span class="fcount">6</span></div>
+            <div class="folder-note">SPACES 7 · NOTES 27 · RECORDS 397 — counts are the numbers the sections below report. Every colour stays on: drag to turn the field, scroll to zoom, hover to light a space up.</div>
           </div>
         </div>
         <div class="viewer-stage">
-          <canvas id="viewer-canvas" data-model="corpus" data-color="#38bdf8" data-color2="#f472b6" tabindex="0" role="button" aria-label="Model viewer stage. Drag to orbit the model, scroll to zoom, tap to interact."></canvas>
+          <canvas id="viewer-canvas" data-model="corpus" data-color="#38bdf8" data-color2="#f472b6" tabindex="0" role="button" aria-label="Model viewer stage. Drag to orbit the model, scroll to zoom, hover to highlight a cluster."></canvas>
           <div class="v-overlay v-titlebox">
             <div class="vt1" id="viewer-title">The corpus</div>
             <div class="vt2" id="viewer-sub">Particle brain · 7 spaces · 397 records</div>
           </div>
           <div class="v-status" id="viewer-status" aria-live="polite"><span class="dash" aria-hidden="true"></span><span id="viewer-status-text">Showing the corpus…</span></div>
           <div class="v-hover" id="v-hover" hidden></div>
-          <div class="v-overlay v-readout" id="viewer-readout"><b>DRAG</b> ORBIT<br /><b>SCROLL</b> ZOOM<br /><b>TAP</b> INTERACT</div>
-          <div class="v-overlay v-hintbox" id="viewer-hint">Grab a cluster and pull it out to isolate it · drag empty space to orbit · scroll to zoom</div>
+          <div class="v-overlay v-readout" id="viewer-readout"><b>DRAG</b> ORBIT<br /><b>SCROLL</b> ZOOM<br /><b>HOVER</b> HIGHLIGHTS</div>
+          <div class="v-overlay v-hintbox" id="viewer-hint">Drag to orbit · scroll to zoom · hover a cluster to light it up</div>
           <button class="v-reopen" id="v-reopen" type="button" aria-label="Show the models sidebar">MODELS ⟩</button>
           <button class="v-reopen-right" id="v-reopen-right" type="button" aria-label="Show the inspector sidebar">⟨ CONTROLS</button>
           <div class="v-fieldbar" id="v-fieldbar">
@@ -1347,8 +1334,7 @@
             <span class="vf-form" id="vf-form">Brain</span>
             <button type="button" id="vf-next" aria-label="Next form">›</button>
             <button type="button" id="vf-nature" class="vf-nat">Nature · Pulse</button>
-            <button type="button" id="vf-all" class="vf-all" aria-label="Show all spaces — turn every colour back on">◉ All spaces</button>
-            <span class="vf-iso" id="vf-iso" hidden>◉ <span id="vf-iso-name"></span><button type="button" id="vf-iso-x" aria-label="Release the isolated space">✕</button></span>
+            <button type="button" id="vf-clock" class="vf-nat" hidden aria-label="Switch the clock face between Traditional and Roman numeral">Clock · Traditional</button>
           </div>
           <div class="v-overlay v-zoom">
             <button type="button" id="vz-out" aria-label="Zoom out">−</button>
@@ -1378,6 +1364,7 @@
               <button class="mc-btn" type="button" data-motion="drift" aria-pressed="true">Drift</button>
               <button class="mc-btn" type="button" data-motion="glow" aria-pressed="true">Glow</button>
               <button class="mc-btn" type="button" data-motion="ease" aria-pressed="true">Ease motion</button>
+              <button class="mc-btn" type="button" data-motion="morph" aria-pressed="true">Auto-morph · 30s</button>
             </div>
             <div class="mc-sub">Turning speed <span class="mc-speedval" id="mc-speed-val">1.0×</span></div>
             <input class="mc-slider" id="mc-speed" type="range" min="0" max="220" value="100" aria-label="Turning speed — how fast the field rotates and drifts" />
@@ -1392,21 +1379,14 @@
             <div class="mc-btnrow" id="mc-forms">
               <button class="mc-btn" type="button" data-form="brain" aria-pressed="true">Brain</button>
               <button class="mc-btn" type="button" data-form="wheel" aria-pressed="false">Wheel</button>
-              <button class="mc-btn" type="button" data-form="grid" aria-pressed="false">Grid</button>
               <button class="mc-btn" type="button" data-form="spheres" aria-pressed="false">Spheres</button>
-              <button class="mc-btn" type="button" data-form="ribbon" aria-pressed="false">Ribbon</button>
-              <button class="mc-btn" type="button" data-form="stream" aria-pressed="false">Stream</button>
-              <button class="mc-btn" type="button" data-form="flow" aria-pressed="false">Flow</button>
               <button class="mc-btn" type="button" data-form="chord" aria-pressed="false">Chord</button>
               <button class="mc-btn" type="button" data-form="clock" aria-pressed="false">Clock</button>
               <button class="mc-btn" type="button" data-form="calendar" aria-pressed="false">Calendar</button>
-              <button class="mc-btn" type="button" data-form="waves" aria-pressed="false">Waves</button>
               <button class="mc-btn" type="button" data-form="columns" aria-pressed="false">Columns</button>
               <button class="mc-btn" type="button" data-form="pillars" aria-pressed="false">Pillars</button>
-              <button class="mc-btn" type="button" data-form="penrose" aria-pressed="false">Penrose</button>
               <button class="mc-btn" type="button" data-form="hexstar" aria-pressed="false">Hexstar</button>
               <button class="mc-btn" type="button" data-form="starburst" aria-pressed="false">Starburst</button>
-              <button class="mc-btn" type="button" data-form="heatmap" aria-pressed="false">Heatmap</button>
               <button class="mc-btn" type="button" data-form="treemap" aria-pressed="false">Treemap</button>
               <button class="mc-btn" type="button" data-form="timeline" aria-pressed="false">Timeline</button>
               <button class="mc-btn" type="button" data-form="graph" aria-pressed="false">Graph</button>
@@ -1455,7 +1435,7 @@
               <button class="mc-btn" type="button" data-show="links" aria-pressed="true">Links</button>
               <button class="mc-btn" type="button" data-show="labels" aria-pressed="true">Labels</button>
             </div>
-            <p class="mc-note"><b>Form, Natures, Axes and What Shows drive the Corpus stage</b> — picking one switches the stage to the Corpus and morphs the same particles into the new shape. Nothing here changes a number; it changes how the record is arranged. <b>Twenty-one forms in all</b> — the full set the reference cycles through — and every Corpus model below carries its own Form / Natures switcher, so each space can sit in a different form at the same time. Clock and Calendar read the dots against a month scale: the scale is the form's scaffold, the dots and their colours are the record itself. <b>Pillars</b> is Tonight's Board rebuilt in this same galaxy look — no solid skyscrapers: the Board's dots rise into the 11 game towers scattered across the plot in loose clusters the way the solid board's pillars sit, height set by the model's pick probability, each tower cut by the board's thin white Kalshi plane so the gap still reads, while the other six spaces stand as particle towers among them. The towers have bones now — dots settle onto stacked ring levels, six ribs run up each silhouette, and a flat plinth grounds every tower on its pad. <b>Penrose, Hexstar and Starburst</b> are the impossible-geometry set: chunky triangular beam-frames locked through each other — four frames woven into a standing star, six frames chasing in a ring around a star-shaped void, and a dense snowflake of beams radiating from one core — all blocky 3D, all still pure corpus dots.</p>
+            <p class="mc-note"><b>Form, Natures, Axes and What Shows drive the Corpus stage</b> — picking one switches the stage to the Corpus and morphs the same particles into the new shape. Nothing here changes a number; it changes how the record is arranged. <b>Fourteen forms in all</b> — the full set the reference cycles through — and every Corpus model below carries its own Form / Natures switcher, so each space can sit in a different form at the same time. The Clock is a real clock — hands telling the actual ET time, its face switchable between Traditional and Roman numeral from the toggle in its field — and Calendar reads the dots against a month scale: the scale is the form's scaffold, the dots and their colours are the record itself. Every field also reshapes itself into a different form about every 30 seconds; <b>Auto-morph</b>, up in View — turning, switches that off. <b>Pillars</b> is Tonight's Board rebuilt in this same galaxy look — no solid skyscrapers: the Board's dots rise into the 11 game towers scattered across the plot in loose clusters the way the solid board's pillars sit, height set by the model's pick probability, each tower cut by the board's thin white Kalshi plane so the gap still reads, while the other six spaces stand as particle towers among them. The towers have bones now — dots settle onto stacked ring levels, six ribs run up each silhouette, and a flat plinth grounds every tower on its pad. <b>Hexstar and Starburst</b> are the impossible-geometry set: chunky triangular beam-frames locked through each other — six frames chasing in a ring around a star-shaped void, and a dense snowflake of beams radiating from one core — all blocky 3D, all still pure corpus dots.</p>
           </div>
           <div class="mc-group">
             <div class="mc-glabel">View — camera &amp; dots</div>
@@ -1501,7 +1481,7 @@
             </div>
             <p class="mc-note">A scheme recolours the <b>field itself</b> — dots, fibres, labels and halos — in every Corpus view at once. The spaces keep their names and counts; only the light changes.</p>
           </div>
-          <div class="vi-out" id="vi-out"><span class="dim">Readout:</span> tap the model.</div>
+          <div class="vi-out" id="vi-out"><span class="dim">Readout:</span> drag to orbit · scroll to zoom.</div>
           <div class="vi-open"><button type="button" id="vi-open-btn">Open its section ↓</button></div>
         </aside>
       </div>
@@ -1566,12 +1546,12 @@
             <h3>FUTUREZ — MNQ Eval <span class="badge live">LIVE EVAL</span></h3>
             <p class="sub">Tradeify 50K evaluation account. Real money, eval rules. This is the only live thing on the page.</p>
             <div class="model-box" style="--mc:#22d3ee">
-              <canvas class="model" data-model="corpus" data-hl="1" data-color="#22d3ee" data-color2="#34d399" role="img" aria-label="Particle corpus for FUTUREZ: the desk's particle brain with the FUTUREZ cluster lit. Drag to orbit it, tap to morph it between all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter."></canvas>
+              <canvas class="model" data-model="corpus" data-hl="1" data-color="#22d3ee" data-color2="#34d399" role="img" aria-label="Particle corpus for FUTUREZ: the desk's particle brain with the FUTUREZ cluster lit. Drag to orbit it, scroll to zoom — it reshapes itself between all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter."></canvas>
               <span class="model-tag"><b>Model</b> · Particle corpus — FUTUREZ lit</span>
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> FUTUREZ gets its own particle corpus — the same living brain as the big stage, tuned to this space: the FUTUREZ cluster burns orange at the front of the brain while the other six spaces dim around it, and every dot keeps drifting in its own tiny orbit, so a deep zoom opens into a micro-universe. <b>Drag</b> to orbit it; <b>tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter — and to run the guard check. The eval underneath hasn't moved: $14.74 of room, size 1, alerts OFF, and one stop-out still ends it.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — tap the model to morph it and run the guard check.</div>
+            <p class="model-purpose"><b>What it does:</b> FUTUREZ gets its own particle corpus — the same living brain as the big stage, tuned to this space: the FUTUREZ cluster burns orange at the front of the brain while the other six spaces dim around it, and every dot keeps drifting in its own tiny orbit, so a deep zoom opens into a micro-universe. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The eval underneath hasn't moved: $14.74 of room, size 1, alerts OFF, and one stop-out still ends it.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — drag to orbit · scroll to zoom.</div>
             <div class="stats">
               <div class="stat"><div class="k">Balance</div><div class="v">$48,129.10</div></div>
               <div class="stat"><div class="k">Room left</div><div class="v" style="color:var(--red)">$14.74</div></div>
@@ -1592,12 +1572,12 @@
             <h3>BANKZ — Memecoin Paper Lanes <span class="badge paper">PAPER</span></h3>
             <p class="sub">Three paper lanes, 15 closes each makes the exam. No real money, no wallet keys.</p>
             <div class="model-box" style="--mc:#2dd4bf">
-              <canvas class="model" data-model="corpus" data-hl="2" data-color="#2dd4bf" data-color2="#38bdf8" role="img" aria-label="Particle corpus for BANKZ: the desk's particle brain with the BANKZ cluster lit. Drag to orbit it, tap to morph it between all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter."></canvas>
+              <canvas class="model" data-model="corpus" data-hl="2" data-color="#2dd4bf" data-color2="#38bdf8" role="img" aria-label="Particle corpus for BANKZ: the desk's particle brain with the BANKZ cluster lit. Drag to orbit it, scroll to zoom — it reshapes itself between all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter."></canvas>
               <span class="model-tag"><b>Model</b> · Particle corpus — BANKZ lit</span>
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> BANKZ gets its own particle corpus — the desk's brain with the BANKZ cluster lit yellow, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. The lanes themselves are unchanged and their records stand below: closes toward the 15-close exam, bankrolls, and the Fee-velocity stall count.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — tap the model to morph it.</div>
+            <p class="model-purpose"><b>What it does:</b> BANKZ gets its own particle corpus — the desk's brain with the BANKZ cluster lit yellow, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The lanes themselves are unchanged and their records stand below: closes toward the 15-close exam, bankrolls, and the Fee-velocity stall count.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — drag to orbit · scroll to zoom.</div>
             <div class="lane-row">
               <div class="lh"><span class="lname">L1</span><span class="lnet neg">-$38.01</span></div>
               <div class="lmeta">13 / 15 closes · bankroll $211.99</div>
@@ -1620,12 +1600,12 @@
             <h3>PLUGG — Kalshi NBA Paper <span class="badge paper">PAPER</span> <span class="badge" id="plugg-badge">…</span></h3>
             <p class="sub">The model's paper record against Kalshi prices. Fetched live from the scoreboard every 60s.</p>
             <div class="model-box" style="--mc:#38bdf8">
-              <canvas class="model" data-model="corpus" data-hl="3" data-color="#38bdf8" data-color2="#34d399" role="img" aria-label="Particle corpus for PLUGG: the desk's particle brain with the PLUGG cluster lit — the biggest cluster in the brain. Drag to orbit it, tap to morph it between all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter."></canvas>
+              <canvas class="model" data-model="corpus" data-hl="3" data-color="#38bdf8" data-color2="#34d399" role="img" aria-label="Particle corpus for PLUGG: the desk's particle brain with the PLUGG cluster lit — the biggest cluster in the brain. Drag to orbit it, scroll to zoom — it reshapes itself between all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter."></canvas>
               <span class="model-tag"><b>Model</b> · Particle corpus — PLUGG lit</span>
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> PLUGG gets its own particle corpus — and because PLUGG's 304 scored records dwarf every other space, its green cluster is the biggest thing in the brain, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter — and to compare the model's Brier score against the market's.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — tap the model to morph it and run the edge check.</div>
+            <p class="model-purpose"><b>What it does:</b> PLUGG gets its own particle corpus — and because PLUGG's 304 scored records dwarf every other space, its green cluster is the biggest thing in the brain, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — drag to orbit · scroll to zoom.</div>
             <div class="stats">
               <div class="stat"><div class="k">Scored</div><div class="v" id="plugg-scored">304</div></div>
               <div class="stat"><div class="k">Record</div><div class="v" id="plugg-record">187–117</div></div>
@@ -1642,12 +1622,12 @@
             <h3>Hummingbot — ETH Market Maker <span class="badge paper">PAPER</span> <span class="badge stale">STALE · OCT 26</span></h3>
             <p class="sub">Paper market-making on ETH-USDT. Fetched from the scoreboard every 60s — the lane itself has not moved since Oct 26.</p>
             <div class="model-box" style="--mc:#34d399">
-              <canvas class="model" data-model="corpus" data-hl="4" data-color="#34d399" data-color2="#fbbf24" role="img" aria-label="Particle corpus for Hummingbot: the desk's particle brain with the Hummingbot cluster lit. Drag to orbit it, tap to morph it between all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter."></canvas>
+              <canvas class="model" data-model="corpus" data-hl="4" data-color="#34d399" data-color2="#fbbf24" role="img" aria-label="Particle corpus for Hummingbot: the desk's particle brain with the Hummingbot cluster lit. Drag to orbit it, scroll to zoom — it reshapes itself between all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter."></canvas>
               <span class="model-tag"><b>Model</b> · Particle corpus — Hummingbot lit</span>
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> Hummingbot gets its own particle corpus — the desk's brain with the Hummingbot cluster lit cyan, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. The lane itself is stale since Oct 26, so the cluster is its history, not a live feed — the record below is the real one.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — tap the model to morph it.</div>
+            <p class="model-purpose"><b>What it does:</b> Hummingbot gets its own particle corpus — the desk's brain with the Hummingbot cluster lit cyan, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The lane itself is stale since Oct 26, so the cluster is its history, not a live feed — the record below is the real one.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — drag to orbit · scroll to zoom.</div>
             <div class="stats">
               <div class="stat"><div class="k">Trades</div><div class="v" id="hb-trades">29</div></div>
               <div class="stat"><div class="k">Net P&amp;L</div><div class="v neg" id="hb-net">-$0.34 <small>USDT</small></div></div>
@@ -1677,12 +1657,12 @@
 
           <div class="crew-card" data-seat="0" role="button" tabindex="0" aria-expanded="false" aria-label="Scout and Researcher crew card, tap for detail">
             <div class="model-box" style="--mc:#38bdf8">
-              <canvas class="model" data-model="corpus" data-hl="5" data-color="#38bdf8" data-color2="#a78bfa" role="img" aria-label="Particle corpus for the Scout: the desk's particle brain with the Crew cluster lit. Drag to orbit it, tap to morph it between all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter."></canvas>
+              <canvas class="model" data-model="corpus" data-hl="5" data-color="#38bdf8" data-color2="#a78bfa" role="img" aria-label="Particle corpus for the Scout: the desk's particle brain with the Crew cluster lit. Drag to orbit it, scroll to zoom — it reshapes itself between all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter."></canvas>
               <span class="model-tag"><b>Model</b> · Particle corpus — Crew lit</span>
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> the scout gets its own particle corpus — the desk's brain with the Crew cluster lit violet, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>tap the model</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. <b>Tap the card</b> below for this seat's current task and latest output from the crew feed.</p>
+            <p class="model-purpose"><b>What it does:</b> the scout gets its own particle corpus — the desk's brain with the Crew cluster lit violet, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. <b>Tap the card</b> below for this seat's current task and latest output from the crew feed.</p>
             <div class="crew-top">
               <div>
                 <h3>Scout / Researcher</h3>
@@ -1725,12 +1705,12 @@
 
           <div class="crew-card" data-seat="2" role="button" tabindex="0" aria-expanded="false" aria-label="Tester and Grader crew card, tap for detail">
             <div class="model-box" style="--mc:#f472b6">
-              <canvas class="model" data-model="corpus" data-hl="5" data-color="#f472b6" data-color2="#38bdf8" role="img" aria-label="Particle corpus for the Tester and Grader: the desk's particle brain with the Crew cluster lit. Drag to orbit it, tap to morph it between all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter."></canvas>
+              <canvas class="model" data-model="corpus" data-hl="5" data-color="#f472b6" data-color2="#38bdf8" role="img" aria-label="Particle corpus for the Tester and Grader: the desk's particle brain with the Crew cluster lit. Drag to orbit it, scroll to zoom — it reshapes itself between all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter."></canvas>
               <span class="model-tag"><b>Model</b> · Particle corpus — Crew lit</span>
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> the grader gets its own particle corpus — the desk's brain with the Crew cluster lit violet, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>tap the model</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. What reaches this seat gets graded: net, profit factor, win rate, biggest loss, Monte Carlo all get checked before anything passes. <b>Tap the card</b> below for its latest verdicts.</p>
+            <p class="model-purpose"><b>What it does:</b> the grader gets its own particle corpus — the desk's brain with the Crew cluster lit violet, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. What reaches this seat gets graded: net, profit factor, win rate, biggest loss, Monte Carlo all get checked before anything passes. <b>Tap the card</b> below for its latest verdicts.</p>
             <div class="crew-top">
               <div>
                 <h3>Tester / Grader</h3>
@@ -1749,12 +1729,12 @@
 
           <div class="crew-card" data-seat="3" role="button" tabindex="0" aria-expanded="false" aria-label="Overseer crew card, tap for detail">
             <div class="model-box" style="--mc:#fbbf24">
-              <canvas class="model" data-model="corpus" data-hl="5" data-color="#fbbf24" data-color2="#a78bfa" role="img" aria-label="Particle corpus for the Overseer: the desk's particle brain with the Crew cluster lit. Drag to orbit it, tap to morph it between all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter."></canvas>
+              <canvas class="model" data-model="corpus" data-hl="5" data-color="#fbbf24" data-color2="#a78bfa" role="img" aria-label="Particle corpus for the Overseer: the desk's particle brain with the Crew cluster lit. Drag to orbit it, scroll to zoom — it reshapes itself between all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter."></canvas>
               <span class="model-tag"><b>Model</b> · Particle corpus — Crew lit</span>
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> the overseer gets its own particle corpus — the desk's brain with the Crew cluster lit violet, every dot drifting in its own tiny orbit: the whole pipeline as one field the overseer reads to make the call. <b>Drag</b> to orbit it; <b>tap the model</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. <b>Tap the card</b> below for the overseer's current call.</p>
+            <p class="model-purpose"><b>What it does:</b> the overseer gets its own particle corpus — the desk's brain with the Crew cluster lit violet, every dot drifting in its own tiny orbit: the whole pipeline as one field the overseer reads to make the call. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. <b>Tap the card</b> below for the overseer's current call.</p>
             <div class="crew-top">
               <div>
                 <h3>Overseer</h3>
@@ -1876,7 +1856,7 @@
           <div id="stage-side-models"></div>
           <div class="ss-k">Feeding this view · Spaces</div>
           <div id="stage-side-spaces"></div>
-          <p class="ss-note">Swipe this panel away — or use Panel above — and the model takes the whole frame. Tap a space to isolate it in the field; tap <b>All spaces</b> to bring every colour back; tap a model to bring it full-frame.</p>
+          <p class="ss-note">Swipe this panel away — or use Panel above — and the model takes the whole frame. Tap a model to bring it full-frame. The spaces below just feed the view — the field itself is turned by dragging and zoomed by scrolling, and hovering lights a space up. Nothing here isolates a space.</p>
         </aside>
         <div class="stage-canvas-wrap" id="stage-canvas-wrap">
           <canvas class="stage-canvas" id="stage-canvas"></canvas>
@@ -1890,6 +1870,8 @@
           <div class="si-forms" id="si-forms"></div>
           <div class="si-k">Nature</div>
           <div class="mc-btnrow"><button class="mc-btn" type="button" id="si-nature">Nature · Pulse</button></div>
+          <div class="si-k">Clock face — when the Clock form is up</div>
+          <div class="mc-btnrow"><button class="mc-btn" type="button" id="si-clock">Clock · Traditional</button></div>
           <div class="si-k">Motion — live, every field</div>
           <div class="mc-sub">Turning speed <span class="mc-speedval" id="si-speed-val">1.0×</span></div>
           <input class="mc-slider si-slider" data-k="speed" type="range" min="0" max="220" value="100" aria-label="Turning speed" />
@@ -1932,6 +1914,7 @@
             <button class="mc-btn" type="button" data-motion="drift" aria-pressed="true">Drift</button>
             <button class="mc-btn" type="button" data-motion="glow" aria-pressed="true">Glow</button>
             <button class="mc-btn" type="button" data-motion="ease" aria-pressed="true">Ease motion</button>
+            <button class="mc-btn" type="button" data-motion="morph" aria-pressed="true">Auto-morph · 30s</button>
           </div>
           <div class="si-k">View — camera &amp; dots</div>
           <div class="mc-sub">Field of view <span class="si-slider-val" id="si-fov-val">100%</span></div>
@@ -2572,7 +2555,7 @@
          cluster's count comes from the records its own section reports
          (PLUGG's 304 scored dwarfs FUTUREZ's 3 day calls, so particle
          counts scale on the square root). The same particles morph
-         between twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter — the way
+         between fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter — the way
          the reference app morphs one view into another. */
       var CORPUS_CLUSTERS = [
         { name:"Tonight's Board", short:"BOARD", col:[248,113,113], notes:11, records:22, cat:"trading", center:[-0.52,-0.30,0.05] },
@@ -2616,17 +2599,35 @@
          Every representation the reference cycles through, as targets
          for the SAME dots: nothing is redrawn per form, each form is
          just a new home for every particle, and the spring flight in
-         drawCorpus carries them there. Stream / Flow / Chord exist as
-         forms in their own right here (full layouts), not only as the
-         Natures overlays they also power. */
+         drawCorpus carries them there. Fourteen forms in all — the
+         repeated ones (Grid, Ribbon, Stream, Flow, Waves, Heatmap,
+         Penrose) were culled; what is left is one of each kind. */
       var CORPUS_FORMS = [
-        ["brain","Brain"],["wheel","Wheel"],["grid","Grid"],["spheres","Spheres"],["ribbon","Ribbon"],
-        ["stream","Stream"],["flow","Flow"],["chord","Chord"],["clock","Clock"],["calendar","Calendar"],
-        ["waves","Waves"],["columns","Columns"],["pillars","Pillars"],["penrose","Penrose"],["hexstar","Hexstar"],["starburst","Starburst"],["heatmap","Heatmap"],["treemap","Treemap"],
+        ["brain","Brain"],["wheel","Wheel"],["spheres","Spheres"],["chord","Chord"],["clock","Clock"],["calendar","Calendar"],
+        ["columns","Columns"],["pillars","Pillars"],["hexstar","Hexstar"],["starburst","Starburst"],["treemap","Treemap"],
         ["timeline","Timeline"],["graph","Graph"],["scatter","Scatter"]
       ];
       var CORPUS_NATURES = [["pulse","Pulse"],["stream","Stream"],["flow","Flow"],["chord","Chord"]];
       var MC_MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+      /* ---------- the clock face: two styles, one toggle ----------
+         The Clock form is a real clock now, not a sundial: a dial
+         with hands telling the actual ET time, its numerals either
+         Traditional (1–12) or Roman (XII, I, II…). One page-wide
+         style, flipped by mcClockToggle() from the toggle that
+         rides in every field's own bar while the Clock is up. */
+      var MC_CLOCK_STYLE = "traditional";
+      var MC_ROMAN = ["XII","I","II","III","IIII","V","VI","VII","VIII","IX","X","XI"];
+      function mcClockToggle(){
+        MC_CLOCK_STYLE = MC_CLOCK_STYLE === "roman" ? "traditional" : "roman";
+        for (var i = 0; i < MODELS.length; i++){
+          var m = MODELS[i];
+          if (m && m.type === "corpus"){
+            m.energy = Math.max(m.energy || 0, 0.7);
+            if (m.c && m.c._fieldSync) m.c._fieldSync();
+          }
+        }
+        if (window.__mcClockSync) window.__mcClockSync();
+      }
       /* ---------- global field settings ----------
          Motion and View are page-wide settings, the way the reference
          app exposes them: one change restyles EVERY Corpus field at
@@ -2634,7 +2635,7 @@
          view. New models are born with these values (makeModel reads
          them), and applyMcSettings pushes a change into every live
          model the moment a control moves. */
-      var MC_MOTION = { rotate:true, drift:true, glow:true, ease:true, speed:1, driftAmt:1, glowAmt:1 };
+      var MC_MOTION = { rotate:true, drift:true, glow:true, ease:true, morph:true, speed:1, driftAmt:1, glowAmt:1 };
       var MC_VIEW = { fov:1, angle:0, dotSize:1, bright:1, sat:1, fibre:2, regions:false, body:true, bloom:true, sizeBy:"records", minRec:0, palette:"default" };
       var MC_PALETTES = {
         default: null, /* the spaces' own hues, straight from CORPUS_CLUSTERS */
@@ -2664,7 +2665,7 @@
       }
       function corpusFormKeys(){ return CORPUS_FORMS.map(function(f){ return f[0]; }); }
       /* deterministic per-dot hash: a dot's place inside scatter,
-         heatmap, treemap and friends must be identical every frame,
+         treemap and friends must be identical every frame,
          or the form would boil instead of hold */
       function pHash(p, k){
         var x = Math.sin(p.seed * (12.97 + k * 7.31) + k * 39.71) * 43758.5453;
@@ -2757,15 +2758,11 @@
           var mid = ((m.cOff ? m.cOff[ci] : 0) + (m.cArc ? m.cArc[ci] / 2 : 0)) * 6.2832 + m.t * 0.05;
           return [Math.cos(mid) * 0.48, Math.sin(mid) * 0.44, 0];
         }
-        if (m.form === "grid") return [0, -0.66 + (m.orderPos ? m.orderPos[ci] : ci) * 0.19, 0];
         if (m.form === "spheres"){
           var a = (m.orderPos ? m.orderPos[ci] : ci) / CORPUS_CLUSTERS.length * 6.2832 + m.t * 0.03;
           return [Math.cos(a) * 0.58, Math.sin(a) * 0.52, 0];
         }
-        if (m.form === "ribbon") return [0, -0.72 + (m.orderPos ? m.orderPos[ci] : ci) * 0.205, 0];
         var pos = m.orderPos ? m.orderPos[ci] : ci, F = m.form;
-        if (F === "stream") return [0, -0.66 + pos * 0.19, 0];
-        if (F === "flow") return [0.1, (-0.62 + pos * 0.20) * 0.45, 0];
         if (F === "chord"){
           var midC = ((m.cOff ? m.cOff[ci] : 0) + (m.cArc ? m.cArc[ci] / 2 : 0)) * 6.2832;
           return [Math.cos(midC) * 0.60, Math.sin(midC) * 0.55, 0];
@@ -2775,9 +2772,7 @@
           return [Math.cos(angL) * 0.45, Math.sin(angL) * 0.42, 0];
         }
         if (F === "calendar") return [0, -0.64 + pos * 0.185, 0];
-        if (F === "waves") return [0, -0.55 + pos * 0.175, 0];
         if (F === "columns") return [m.colXByCi ? m.colXByCi[ci] : -0.96 + pos * 0.32, 0.80 - (m.colH ? m.colH[ci] : 0.8) / 2, 0];
-        if (F === "heatmap") return [0, -0.62 + pos * 0.185 + 0.04, 0];
         if (F === "treemap"){
           var rc = m.treeRect ? m.treeRect[ci] : null;
           return rc ? [(rc[0] + rc[2]) / 2, (rc[1] + rc[3]) / 2, 0] : [0, 0, 0];
@@ -2791,10 +2786,6 @@
           if (ci === 0) return [-0.07, 0.84 - 0.52, 0.08];
           return [m.pillarX ? m.pillarX[ci] : 0, 0.84 - (m.colH ? m.colH[ci] : 0.8) / 2, m.pillarZ ? m.pillarZ[ci] : -0.66];
         }
-        if (F === "penrose"){
-          var pAnch = [[0, -0.62, 0], [-0.58, 0.28, 0], [0.58, 0.28, 0], [0, 0.02, 0.28], [-0.30, -0.25, -0.25], [0.30, -0.25, -0.25], [0, 0.42, -0.10]];
-          return pAnch[ci] || [0, 0, 0];
-        }
         if (F === "hexstar"){
           var hAnch = [[0.54, 0, 0], [0.27, -0.47, 0], [-0.27, -0.47, 0], [-0.54, 0, 0], [-0.27, 0.47, 0], [0.27, 0.47, 0], [0, 0, -0.05]];
           return hAnch[ci] || [0, 0, 0];
@@ -2807,7 +2798,7 @@
         return C.center;
       }
       /* ---------- the impossible-geometry beam kit ----------
-         Penrose, Hexstar and Starburst share one construction,
+         Hexstar and Starburst share one construction,
          taken from the sculpture photos: a triangular frame is
          three chunky beams end to end, and each form is frames
          locked together at angles — hollow triangles woven over
@@ -2849,15 +2840,6 @@
                 B.a[1] + B.d[1] * a + B.p1[1] * o1 + B.p2[1] * o2,
                 B.a[2] + B.d[2] * a + B.p1[2] * o1 + B.p2[2] * o2];
       }
-      /* Penrose: one great triangle face-on, its inverted twin
-         tilted through it (the woven star), and two smaller
-         frames speared through the middle at hard angles */
-      var PENROSE_BEAMS = [].concat(
-        triFrameBeams(0, -0.03, 0.03, 0.84, -1.5708, 0, 0),
-        triFrameBeams(0, -0.03, -0.03, 0.84, 1.5708, 0.42, 0.55),
-        triFrameBeams(-0.04, -0.04, 0, 0.55, 0.30, 1.15, -0.50),
-        triFrameBeams(0.04, 0.03, -0.02, 0.58, -0.40, -0.90, 1.05)
-      );
       /* Hexstar: six frames chasing each other in a pinwheel
          ring, alternating over and under, a star-shaped void
          left open at the heart */
@@ -2886,18 +2868,12 @@
           /* the spine: a tapering stem under the brain; in other forms
              it folds into the centre or the bottom row */
           if (m.form === "wheel") return [Math.cos(p.seed) * 0.10 * p.r, Math.sin(p.seed) * 0.09 * p.r, 0];
-          if (m.form === "grid") return [(p.frac - 0.5) * 0.6, 0.80, 0];
           if (m.form === "spheres") return [Math.cos(p.seed) * 0.09 * p.r, Math.sin(p.seed) * 0.09 * p.r, Math.cos(p.seed * 1.7) * 0.05];
-          if (m.form === "ribbon") return [(p.frac - 0.5) * 1.6, 0.82, 0];
           var FS = m.form;
           if (FS === "clock" || FS === "chord" || FS === "graph" || FS === "scatter")
             return [Math.cos(p.seed) * 0.07 * p.r, Math.sin(p.seed) * 0.065 * p.r, 0];
           if (FS === "columns") return [(p.frac - 0.5) * 2.2, 0.86, 0];
           if (FS === "pillars") return [(p.frac - 0.5) * 2.3, 0.92, 0.55];
-          if (FS === "penrose")
-            /* the spine becomes the sculpture's base ring: the
-               flat circle the Penrose star stands on */
-            return [Math.cos(p.frac * 6.2832) * (0.34 + (pHash(p, 31) - 0.5) * 0.03), 0.90, Math.sin(p.frac * 6.2832) * (0.29 + (pHash(p, 32) - 0.5) * 0.03)];
           if (FS === "hexstar")
             /* the spine rings the star void at the heart, just
                behind the six frames */
@@ -2906,10 +2882,8 @@
             /* the spine packs into the dense core the beams
                radiate from */
             return [Math.cos(p.seed * 3.1) * (0.04 + pHash(p, 31) * 0.085), Math.sin(p.seed * 2.3) * (0.04 + pHash(p, 32) * 0.085), Math.sin(p.seed * 1.7) * (0.04 + pHash(p, 33) * 0.085)];
-          if (FS === "calendar" || FS === "timeline" || FS === "heatmap" || FS === "treemap")
+          if (FS === "calendar" || FS === "timeline" || FS === "treemap")
             return [(p.frac - 0.5) * 1.8, 0.90, 0];
-          if (FS === "stream" || FS === "flow" || FS === "waves")
-            return [(p.frac - 0.5) * 2.0, 0.84, 0];
           return [0.04 + Math.sin(p.frac * 2.6) * 0.045 + Math.cos(p.seed) * 0.016 * (1 - p.frac * 0.6), 0.28 + p.frac * 0.60, Math.sin(p.seed) * 0.012];
         }
         var C = CORPUS_CLUSTERS[p.ci], pos = m.orderPos ? m.orderPos[p.ci] : p.ci;
@@ -2918,28 +2892,13 @@
           var rad = (0.22 + p.r * 0.55) * sp;
           return [Math.cos(ang) * rad, Math.sin(ang) * rad * 0.92, p.u[2] * 0.05];
         }
-        if (m.form === "grid")
-          return [-1.08 + p.frac * 2.16, -0.66 + pos * 0.19 + p.u[1] * 0.028, p.u[2] * 0.06];
         if (m.form === "spheres"){
           var a2 = pos / CORPUS_CLUSTERS.length * 6.2832 + m.t * 0.03;
           var cc = [Math.cos(a2) * 0.58, Math.sin(a2) * 0.52, 0];
           var rr = (C._rad || 0.16) * p.r * sp;
           return [cc[0] + p.u[0] * rr, cc[1] + p.u[1] * rr, cc[2] + p.u[2] * rr];
         }
-        if (m.form === "ribbon")
-          return [-1.18 + p.frac * 2.36, -0.72 + pos * 0.205 + Math.sin(p.frac * 8 + p.ci * 1.7) * 0.035, p.u[2] * 0.07];
         var F = m.form;
-        if (F === "stream")
-          /* flowing bands: each space a thick undulating current,
-             dots strung along it in record order */
-          return [-1.2 + p.frac * 2.4, -0.66 + pos * 0.19 + Math.sin(p.frac * 9 + p.ci * 1.9) * 0.05 + p.u[1] * 0.020, p.u[2] * 0.05];
-        if (F === "flow"){
-          /* sankey drift: lanes leave the left edge in their own rows
-             and converge into one channel at the right */
-          var fy0 = -0.62 + pos * 0.20, fy1 = -0.02 + Math.sin(p.ci * 2.3) * 0.10;
-          var fyy = fy0 * (1 - p.frac) + fy1 * p.frac + Math.sin(p.frac * 6.2832) * 0.06 * Math.sin(p.frac * 3.1416);
-          return [-1.18 + p.frac * 2.36, fyy + p.u[1] * 0.022, p.u[2] * 0.05];
-        }
         if (F === "chord"){
           /* one ring, arcs dealt by share — the chord guides strung
              between the arc mids are drawn under the dots */
@@ -2962,10 +2921,6 @@
           var moC = Math.floor(p.frac * 12);
           return [-1.10 + moC * 0.20 + pHash(p, 6) * 0.13, -0.64 + pos * 0.185 + (pHash(p, 7) - 0.5) * 0.09, p.u[2] * 0.05];
         }
-        if (F === "waves")
-          /* layered waveforms, one per space, amplitude riding each
-             dot's own radius so the crests stay ragged, never ruled */
-          return [-1.2 + p.frac * 2.4, -0.55 + pos * 0.175 + Math.sin(p.frac * 13 + p.ci * 1.35) * 0.055 * (0.5 + p.r * 0.6) + p.u[1] * 0.016, p.u[2] * 0.05];
         if (F === "columns"){
           var cxC = m.colXByCi ? m.colXByCi[p.ci] : -0.96 + pos * 0.32;
           var hC = m.colH ? m.colH[p.ci] : 0.8;
@@ -3026,11 +2981,6 @@
           var radP = (0.028 + p.r * 0.098) * tierP;
           return [axP + Math.cos(angP) * radP + p.u[0] * 0.016, yP, azP + Math.sin(angP) * radP * 0.82 + p.u[2] * 0.016];
         }
-        if (F === "penrose")
-          /* interlocking impossible triangles: the corpus poured
-             into chunky square-section beams — four hollow frames
-             woven through each other into a standing star */
-          return beamPoint(p, 60, PENROSE_BEAMS, 0.058);
         if (F === "hexstar")
           /* six impossible frames in a pinwheel ring, star void
              open at the heart */
@@ -3039,11 +2989,6 @@
           /* a dense impossible snowflake: triangular beams
              radiating and interlocking from one core */
           return beamPoint(p, 68, STARBURST_BEAMS, 0.042);
-        if (F === "heatmap")
-          /* dots snapped into cells: cluster rows × 22 columns × 2
-             sub-rows — density you read as blocks, not scatter */
-          return [-1.10 + Math.floor(p.frac * 22) * 0.10 + (pHash(p, 10) - 0.5) * 0.03,
-                  -0.62 + pos * 0.185 + Math.floor(pHash(p, 9) * 2) * 0.075 + (pHash(p, 11) - 0.5) * 0.02, p.u[2] * 0.04];
         if (F === "treemap"){
           var rcT = m.treeRect ? m.treeRect[p.ci] : null;
           if (rcT) return [rcT[0] + (0.06 + pHash(p, 12) * 0.88) * (rcT[2] - rcT[0]),
@@ -3074,13 +3019,13 @@
         var rad2 = (C._rad || 0.16) * p.r * sp;
         return [C.center[0] + p.u[0] * rad2, C.center[1] + p.u[1] * rad2 * 0.85, C.center[2] + p.u[2] * rad2];
       }
-      /* ---------- the field is the control surface ----------
-         Grabbing a cluster IS the steering. Press on a cluster and
-         it comes with your hand — its dots ride the steering offset
-         while the rest of the field dims around it. Pull it clear
-         and let go and it stays lit: isolated. Pull the lit one
-         again and it releases. A short press is still a tap; a drag
-         on empty space still orbits the camera. */
+      /* ---------- the field is turned, never clicked ----------
+         There is no tap/click isolation anywhere: pressing on the
+         field only ever starts a drag (turn), the wheel zooms, and
+         hovering lights the cluster under the hand. The grab helpers
+         below survive only as steering springs for that drag — a
+         held cluster leans toward the hand and settles back when
+         released; letting go never latches a space on. */
       function corpusPickCluster(m, x, y){
         if (!m || !m.centerProj || !m.centerProj.length) return -1;
         var best = -1, bestD = 74;
@@ -3115,11 +3060,8 @@
         var ci = m.grabCi, moved = m.grabMoved || 0;
         m.grabbing = false; m.grabCi = -1; m.lastGrabMoved = moved;
         if (m.steerTarget) m.steerTarget[ci] = [0, 0, 0];
-        if (moved > 46){
-          m.hl = (m.hl === ci) ? -1 : ci;
-          if (m.c && m.c._onIsolate) m.c._onIsolate(ci, m.hl);
-          return ci;
-        }
+        /* releasing a held cluster never isolates it — the steering
+           offset springs home and every colour stays on */
         return -1;
       }
       /* ---------- inspecting ONE particle ----------
@@ -3458,11 +3400,10 @@
         var ar = m.autoRot || 0;
         if (form === "wheel"){ m.rot = ar * 0.35 + (m.orbit || 0) * 0.25; tilt = 0.10 + (m.pitch || 0); }
         else if (form === "clock" || form === "chord"){ m.rot = ar * 0.30 + (m.orbit || 0) * 0.30; tilt = 0.12 + (m.pitch || 0); }
-        else if (form === "grid" || form === "ribbon" || form === "stream" || form === "flow" ||
-                 form === "calendar" || form === "waves" || form === "columns" || form === "heatmap" ||
+        else if (form === "calendar" || form === "columns" ||
                  form === "treemap" || form === "timeline"){ m.rot = ar * 0.22 + (m.orbit || 0) * 0.35; tilt = 0.30 + (m.pitch || 0); }
         else if (form === "pillars"){ m.rot = ar * 0.30 + (m.orbit || 0) * 0.45; tilt = 0.55 + (m.pitch || 0); }
-        else if (form === "penrose" || form === "starburst"){ m.rot = ar * 0.30 + (m.orbit || 0) * 0.50; tilt = 0.32 + (m.pitch || 0); }
+        else if (form === "starburst"){ m.rot = ar * 0.30 + (m.orbit || 0) * 0.50; tilt = 0.32 + (m.pitch || 0); }
         else if (form === "hexstar"){ m.rot = ar * 0.22 + (m.orbit || 0) * 0.40; tilt = 0.34 + (m.pitch || 0); }
         else if (form === "spheres"){ m.rot = ar * 0.5 + (m.orbit || 0) * 0.6; tilt = 0.25 + (m.pitch || 0); }
         else if (form === "graph" || form === "scatter"){ m.rot = ar * 0.55 + (m.orbit || 0) * 0.65; tilt = 0.30 + (m.pitch || 0); }
@@ -3638,7 +3579,7 @@
            in the same projection, so the field and its frame morph
            together: the clock's concentric rings and month labels,
            the calendar's month header, the timeline's shared axis,
-           the heatmap's cells, the treemap's rectangles, the graph's
+           the treemap's rectangles, the graph's
            edges, the chord ring's strings. Hairline and quiet — the
            dots stay the data. */
         (function(){
@@ -3682,11 +3623,52 @@
           }
           var faint = "rgba(250,250,250,0.45)", hair = "rgba(250,250,250,0.13)";
           if (form === "clock"){
+            /* a real clock face, not a sundial: the dots keep their
+               three rings, and around them a proper dial — tick
+               marks, numerals and hands telling the actual ET time.
+               Traditional wears 1–12 with a full minute track; the
+               Roman face wears XII · I · II … on an engraved double
+               ring with hour ticks only. The toggle in the field's
+               bar (and the inspector) flips MC_CLOCK_STYLE. */
+            var roman = MC_CLOCK_STYLE === "roman";
             ring(0.26, hair); ring(0.445, hair); ring(0.63, "rgba(250,250,250,0.20)");
-            for (i = 0; i < 12; i++){
-              var am = ((i + 0.5) / 12) * 6.2832 - 1.5708;
-              label(MC_MONTHS[i], Math.cos(am) * 0.82, Math.sin(am) * 0.82 * 0.92, faint);
+            ring(0.70, roman ? "rgba(250,250,250,0.30)" : hair);
+            if (roman) ring(0.735, "rgba(250,250,250,0.16)");
+            for (i = 0; i < 60; i++){
+              if (roman && i % 5 !== 0) continue;
+              var ta = i / 60 * 6.2832 - 1.5708, hrT = i % 5 === 0;
+              var tr1 = hrT ? 0.585 : 0.615, tr2 = 0.665;
+              seg(P(Math.cos(ta) * tr1, Math.sin(ta) * tr1 * 0.92), P(Math.cos(ta) * tr2, Math.sin(ta) * tr2 * 0.92),
+                  hrT ? "rgba(250,250,250,0.5)" : "rgba(250,250,250,0.22)", hrT ? 1.4 : 1);
             }
+            for (i = 0; i < 12; i++){
+              var na = i / 12 * 6.2832 - 1.5708;
+              label(roman ? MC_ROMAN[i] : String(i === 0 ? 12 : i),
+                    Math.cos(na) * (roman ? 0.86 : 0.83), Math.sin(na) * (roman ? 0.86 : 0.83) * 0.92,
+                    "rgba(250,250,250,0.72)", roman ? 10 : 11);
+            }
+            /* the hands: real ET time, read fresh every frame */
+            var etParts = {};
+            try {
+              new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour12: false, hour: "numeric", minute: "numeric", second: "numeric" })
+                .formatToParts(new Date()).forEach(function(pt){ etParts[pt.type] = parseInt(pt.value, 10); });
+            } catch (e) { var dn = new Date(); etParts = { hour: dn.getHours(), minute: dn.getMinutes(), second: dn.getSeconds() }; }
+            var hh = (etParts.hour || 0) % 24, mm2 = etParts.minute || 0, ss2 = etParts.second || 0;
+            var hA = ((hh % 12) + mm2 / 60) / 12 * 6.2832 - 1.5708;
+            var mA = (mm2 + ss2 / 60) / 60 * 6.2832 - 1.5708;
+            var sA = ss2 / 60 * 6.2832 - 1.5708;
+            function hand(ang, len, style, lw){
+              var hp = P(Math.cos(ang) * len, Math.sin(ang) * len * 0.92), cp0 = P(0, 0, 0);
+              ctx.strokeStyle = style; ctx.lineWidth = lw;
+              ctx.beginPath(); ctx.moveTo(cp0[0], cp0[1]); ctx.lineTo(hp[0], hp[1]); ctx.stroke();
+            }
+            hand(hA, 0.30, "rgba(250,250,250,0.92)", 2.6);
+            hand(mA, 0.50, "rgba(250,250,250,0.78)", 1.7);
+            hand(sA, 0.56, "rgba(250,250,250,0.45)", 1);
+            var cDot = P(0, 0, 0);
+            ctx.fillStyle = "rgba(250,250,250,0.9)";
+            ctx.beginPath(); ctx.arc(cDot[0], cDot[1], 2.2, 0, 6.2832); ctx.fill();
+            label(roman ? "ROMAN NUMERAL · ET" : "TRADITIONAL · ET", 0, 1.02, faint, 8);
           } else if (form === "chord"){
             ring(0.60, "rgba(250,250,250,0.20)");
             var mids = [];
@@ -3746,29 +3728,12 @@
               quadAt(bx2, 0.855, bz2, 0.19, 0.15, null, mrgba(colFor(i), 0.30 * dimFor(i)));
             }
             label("TOWER = MODEL PICK · WHITE CUT = KALSHI PRICE", 0, -0.88, faint, 8);
-          } else if (form === "penrose"){
-            beamEdges(PENROSE_BEAMS, 0.058, "rgba(250,250,250,0.10)");
-            /* the base ring the sculpture stands on */
-            ctx.strokeStyle = "rgba(250,250,250,0.22)"; ctx.lineWidth = 1;
-            ctx.beginPath();
-            for (i = 0; i <= 48; i++){
-              var ba2 = i / 48 * 6.2832, bp2 = P(Math.cos(ba2) * 0.34, 0.90, Math.sin(ba2) * 0.29);
-              if (i === 0) ctx.moveTo(bp2[0], bp2[1]); else ctx.lineTo(bp2[0], bp2[1]);
-            }
-            ctx.stroke();
-            label("PENROSE · IMPOSSIBLE TRIANGLES · INTERLOCKED", 0, 1.02, faint, 8);
           } else if (form === "hexstar"){
             beamEdges(HEXSTAR_BEAMS, 0.052, "rgba(250,250,250,0.09)");
             label("HEXSTAR · SIX IMPOSSIBLE FRAMES · A STAR AT THE HEART", 0, 1.02, faint, 8);
           } else if (form === "starburst"){
             beamEdges(STARBURST_BEAMS, 0.042, "rgba(250,250,250,0.06)");
             label("STARBURST · IMPOSSIBLE TRIANGLES · RADIATING", 0, 1.02, faint, 8);
-          } else if (form === "waves"){
-            seg(P(-1.26, 0.80, 0), P(1.26, 0.80, 0), hair);
-          } else if (form === "heatmap"){
-            ctx.lineWidth = 1;
-            for (i = 0; i <= 22; i++) seg(P(-1.15 + i * 0.10, -0.70, 0), P(-1.15 + i * 0.10, 0.72, 0), "rgba(250,250,250,0.045)");
-            for (i = 0; i < CORPUS_CLUSTERS.length; i++) seg(P(-1.15, -0.68 + i * 0.185, 0), P(1.15, -0.68 + i * 0.185, 0), "rgba(250,250,250,0.06)");
           } else if (form === "treemap" && m.treeRect){
             for (i = 0; i < CORPUS_CLUSTERS.length; i++){
               var rc = m.treeRect[i];
@@ -5566,10 +5531,10 @@
               var r = canvas.getBoundingClientRect();
               var ox = ev.clientX - r.left, oy = ev.clientY - r.top;
               m.px = ox; m.py = oy;
-              /* a press that lands on a cluster grabs the cluster,
-                 not the camera — the field is played, not orbited */
-              if (m.type === "corpus" && corpusGrabStart(m, ox, oy)) m.dragging = false;
-              else m.dragging = true;
+              /* a press only ever starts a drag: the field is turned
+                 and zoomed, never clicked — no grab, no select, no
+                 isolate lives on the canvas any more */
+              m.dragging = true;
               m.lastPX = ox; m.lastPY = oy;
               if (canvas.setPointerCapture) { try { canvas.setPointerCapture(ev.pointerId); } catch(e){} }
               for (var b = 0; b < 14; b++){
@@ -5579,7 +5544,7 @@
               }
               if (m.bursts.length > 70) m.bursts.splice(0, m.bursts.length - 70);
             });
-            function endDrag(){ if (m.grabbing) corpusGrabEnd(m); m.dragging = false; }
+            function endDrag(){ m.dragging = false; }
             canvas.addEventListener("pointerup", endDrag);
             canvas.addEventListener("pointercancel", endDrag);
             canvas.addEventListener("pointerleave", function(){
@@ -5715,62 +5680,16 @@
         var canvases = document.querySelectorAll("canvas.model");
         for (var i = 0; i < canvases.length; i++){
           (function(canvas){
-            /* a Corpus model's tap cycles its form — unless the press
-               landed on a cluster, in which case the press is a GRAB:
-               the cycle is held until the release proves it was only
-               a tap (a real pull isolates instead, via _onIsolate) */
-            function cycleCorpusForm(){
-              var fm = modelOf(canvas);
-              var FORMS = corpusFormKeys();
-              var fname = "Brain";
-              if (fm){
-                var nx = FORMS[(FORMS.indexOf(fm.form || "brain") + 1) % FORMS.length];
-                fm.form = nx; fm.energy = 1;
-                fname = corpusFormLabel(nx);
-                if (canvas._fieldSync) canvas._fieldSync();
-              }
-              var cpanel = canvas.closest ? canvas.closest(".panel") : null;
-              var cout = cpanel ? cpanel.querySelector("[data-out]") : null;
-              if (cout){
-                var extra = "";
-                var hlv = canvas.getAttribute("data-hl");
-                if (hlv === "1") extra = " Guard check · " + etTime(new Date()) + " — room $14.74 · size 1 · alerts OFF · day-stop armed. One stop-out still ends the eval: <b>do not trade</b> is the standing call.";
-                else if (hlv === "3") extra = " Edge check — model Brier 0.2337 vs market ~0.1984. Lower is better: the market is still sharper, so PLUGG stays paper.";
-                else if (hlv === "4") extra = " This lane is history, not a live feed — last fill Oct 26.";
-                cout.innerHTML = "<b>Form: " + fname + "</b> — the same particles, rearranged. Tap again for the next form, or grab a cluster and pull it out to isolate it." + extra;
-              }
-            }
-            /* a click on ONE dot in a card's field reads that dot —
-               the same inspection the big stage offers, written into
-               this panel's own readout line */
-            function writeParticle(fm, pi){
-              var holder = canvas.closest ? canvas.closest(".panel, .crew-card") : null;
-              var out = holder ? holder.querySelector("[data-out]") : null;
-              if (!out) return;
-              out.innerHTML = (pi < 0 || !fm || fm.selP < 0)
-                ? "<b>Particle released</b> — click any single dot in this field to inspect the record it stands for."
-                : corpusParticleInfo(fm, pi);
-            }
-            canvas.addEventListener("pointerup", function(){
-              if (!canvas._grabPress) return;
-              canvas._grabPress = false;
-              var fm = modelOf(canvas);
-              if (fm && (fm.lastGrabMoved || 0) < 6){
-                var pi = corpusPickParticle(fm, fm.px, fm.py);
-                if (pi >= 0){ fm.selP = (fm.selP === pi) ? -1 : pi; writeParticle(fm, pi); return; }
-                cycleCorpusForm();
-              }
-            });
+            /* Corpus canvases take NO press actions at all: no tap
+               cycles a form, no click inspects a dot, no pull
+               isolates a cluster. The canvas is turned by dragging
+               and zoomed by scrolling; its form is steered from the
+               bar inside its own field, and it reshapes itself on
+               the auto-morph clock. The handlers below serve only
+               the non-Corpus models (scope slider, guard check,
+               lane spotlight, edge check). */
             canvas.addEventListener("pointerdown", function(ev){
-              if (canvas.getAttribute("data-model") === "corpus"){
-                var fm0 = modelOf(canvas);
-                if (fm0 && fm0.grabbing){ canvas._grabPress = true; return; }
-                var rr9 = canvas.getBoundingClientRect();
-                var pi0 = corpusPickParticle(fm0, ev.clientX - rr9.left, ev.clientY - rr9.top);
-                if (pi0 >= 0){ fm0.selP = (fm0.selP === pi0) ? -1 : pi0; writeParticle(fm0, pi0); return; }
-                cycleCorpusForm();
-                return;
-              }
+              if (canvas.getAttribute("data-model") === "corpus") return;
               var panel = canvas.closest ? canvas.closest(".panel") : null;
               if (!panel) return; /* crew models: the card tap opens the feed detail instead */
               var out = panel.querySelector("[data-out]");
@@ -5826,8 +5745,8 @@
            ‹ › and cycles its nature, for THAT model alone — each
            space can sit in a different form at the same time. The
            bar's taps never toggle a crew card or fire the tap cycle,
-           and grabbing a cluster in the field isolates it (the
-           readout below the model reports what the hand did). */
+           and the field itself takes no clicks at all — drag turns
+           it, scroll zooms it, hover lights a cluster up. */
         var corpusCanvases = document.querySelectorAll('canvas.model[data-model="corpus"]');
         for (var ci2 = 0; ci2 < corpusCanvases.length; ci2++){
           (function(canvas){
@@ -5852,14 +5771,17 @@
               '<span class="fb-form"></span>' +
               '<button type="button" data-fb="next" aria-label="Next form for this model">›</button>' +
               '<button type="button" class="fb-nat" data-fb="nature" aria-label="Cycle the nature for this model"></button>' +
-              '<button type="button" class="fb-all" data-fb="all" hidden aria-label="Show all spaces in this model — every colour back on">◉ All</button>';
+              '<button type="button" class="fb-clock" data-fb="clock" hidden aria-label="Switch the clock face between Traditional and Roman numeral"></button>';
             bar.addEventListener("pointerdown", function(ev){ ev.stopPropagation(); });
             bar.addEventListener("click", function(ev){ ev.stopPropagation(); });
             function syncBar(){
               bar.querySelector(".fb-form").textContent = corpusFormLabel(fm.form || "brain");
               bar.querySelector(".fb-nat").textContent = fm.nature || "pulse";
-              var allB = bar.querySelector('[data-fb="all"]');
-              if (allB) allB.hidden = !(fm.hl >= 0);
+              var clkB = bar.querySelector('[data-fb="clock"]');
+              if (clkB){
+                clkB.hidden = (fm.form || "brain") !== "clock";
+                clkB.textContent = MC_CLOCK_STYLE === "roman" ? "Roman numeral" : "Traditional";
+              }
             }
             canvas._fieldSync = syncBar;
             bar.querySelector('[data-fb="prev"]').addEventListener("click", function(){ stepForm(-1); });
@@ -5869,10 +5791,11 @@
               fm.nature = keys[(keys.indexOf(fm.nature || "pulse") + 1) % keys.length];
               fm.energy = 1; syncBar(); writeOut();
             });
-            bar.querySelector('[data-fb="all"]').addEventListener("click", function(){
-              var ci = fm.hl;
-              fm.hl = -1; fm.energy = 1; syncBar();
-              if (ci >= 0 && canvas._onIsolate) canvas._onIsolate(ci, -1);
+            bar.querySelector('[data-fb="clock"]').addEventListener("click", function(){
+              mcClockToggle();
+              var holder = canvas.closest(".panel, .crew-card");
+              var out = holder ? holder.querySelector("[data-out]") : null;
+              if (out) out.innerHTML = "<b>Clock face: " + (MC_CLOCK_STYLE === "roman" ? "Roman numeral" : "Traditional") + "</b> — the dial's numerals flipped; the hands keep telling the real ET time." + extras();
             });
             function stepForm(dir){
               var keys = corpusFormKeys();
@@ -5882,19 +5805,6 @@
             }
             syncBar();
             box.appendChild(bar);
-            /* the field answers the hand: a pull that isolates (or
-               releases) a cluster reports itself in the readout */
-            canvas._onIsolate = function(ci, newHl){
-              syncBar();
-              var holder = canvas.closest(".panel, .crew-card");
-              var out = holder ? holder.querySelector("[data-out]") : null;
-              if (!out) return;
-              var CC = CORPUS_CLUSTERS[ci];
-              if (newHl >= 0)
-                out.innerHTML = "<b>Isolated: " + esc(CC.name) + "</b> — pulled out of this field by hand · " + CC.records + " records lit, the rest holds as a ghost. Drag it again to release it." + extras();
-              else
-                out.innerHTML = "<b>Released: " + esc(CC.name) + "</b> — every space in this field lit again." + extras();
-            };
           })(corpusCanvases[ci2]);
         }
       })();
@@ -5948,8 +5858,8 @@
           stageHint.textContent = "Drag the slider on the scope's base to change channel · drag elsewhere to look around";
           stageFoot.innerHTML = "The oscilloscope at full frame — <b>drag its slider</b> to change channels; this line names what each channel shows.";
         } else if (type === "corpus"){
-          stageHint.textContent = "Drag to look around · scroll or pinch to zoom · click a single dot to inspect it · pull a cluster to isolate it";
-          stageFoot.innerHTML = "The particle field at full frame — every dot is one record of its space. <b>Click a single dot</b> to read it here; <b>pull a cluster</b> out of the brain to isolate it. Each cluster's pulse, glow and pull are set by the desk's live feeds, refetched every 60 seconds.";
+          stageHint.textContent = "Drag to look around · scroll or pinch to zoom · hover a cluster to light it up";
+          stageFoot.innerHTML = "The particle field at full frame — every dot is one record of its space. <b>Drag</b> to turn it, <b>scroll</b> to dive in; hovering lights the cluster under your hand, and the field reshapes itself into a new form about every 30 seconds. Each cluster's pulse, glow and pull are set by the desk's live feeds, refetched every 60 seconds.";
         } else {
           stageHint.textContent = "Drag to look around · scroll or pinch to zoom · tap for a burst";
           stageFoot.textContent = "The same live model at full frame — drag to look around it, scroll or pinch to zoom, tap anywhere for a burst.";
@@ -6034,12 +5944,8 @@
             stageRedraw();
             return;
           }
-          /* a press on a cluster grabs the cluster, not the camera */
-          if (stageModel && stageModel.type === "corpus" && corpusGrabStart(stageModel, xy[0], xy[1])){
-            stageModel._grabPress = true;
-            stageModel.energy = 1;
-            return;
-          }
+          /* a press on the Corpus only ever starts a drag: turned
+             and zoomed, never clicked — no grab, no select */
           ptrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
           var keys = Object.keys(ptrs);
           if (keys.length === 1) drag = { x: ev.clientX, y: ev.clientY, moved: 0, pinch: 0 };
@@ -6097,38 +6003,16 @@
           stageModel.energy = Math.max(stageModel.energy, 0.4);
           stageRedraw();
         });
-        /* a tap on one dot at full frame reads that dot in the
-           stage's own foot line — the record, its feed, its number */
-        function stageInspect(ev){
-          if (!stageModel || stageModel.type !== "corpus") return;
-          var xy = localXY(ev);
-          var pi = corpusPickParticle(stageModel, xy[0], xy[1]);
-          if (pi < 0) return;
-          stageModel.selP = (stageModel.selP === pi) ? -1 : pi;
-          stageModel.energy = Math.max(stageModel.energy, 0.7);
-          stageFoot.innerHTML = stageModel.selP >= 0
-            ? corpusParticleInfo(stageModel, pi)
-            : "Particle released — click any single dot to inspect the record it stands for.";
-        }
         function endPtr(ev){
           if (sScopeDrag){ sScopeDrag = false; return; }
-          if (stageModel && stageModel._grabPress){
-            stageModel._grabPress = false;
-            var gMoved = stageModel.grabMoved || 0;
-            corpusGrabEnd(stageModel);
-            drag = null;
-            if (gMoved < 6) stageInspect(ev);
-            stageRedraw();
-            return;
-          }
           var wasDrag = drag;
           delete ptrs[ev.pointerId];
           if (!Object.keys(ptrs).length){
             drag = null;
-            if (wasDrag && wasDrag.moved < 6 && stageModel){
-              if (stageModel.type === "pillars") stagePick(ev);
-              else stageInspect(ev);
-            }
+            /* only the pillar board answers a tap at full frame —
+               the Corpus field never does: drag turns it, scroll
+               zooms it, hovering lights the cluster under the hand */
+            if (wasDrag && wasDrag.moved < 6 && stageModel && stageModel.type === "pillars") stagePick(ev);
           }
         }
         stageCanvas.addEventListener("pointerup", endPtr);
@@ -6175,19 +6059,12 @@
           var mbox = document.getElementById("stage-side-models");
           var sbox = document.getElementById("stage-side-spaces");
           if (!mbox || !sbox) return;
-          var allRow = document.createElement("button");
-          allRow.type = "button"; allRow.className = "ss-row on";
+          /* the spaces list is a legend, not a set of controls:
+             no row here is clickable, so nothing in this panel can
+             isolate a space in the field */
+          var allRow = document.createElement("div");
+          allRow.className = "ss-row ss-static on";
           allRow.innerHTML = '<span class="fdot" style="background:linear-gradient(90deg,#f87171,#fbbf24,#34d399,#22d3ee,#818cf8,#f472b6)"></span>All spaces — every colour on<span class="fcount">397</span>';
-          allRow.addEventListener("click", function(){
-            if (!stageModel || stageModel.type !== "corpus"){
-              stageFoot.textContent = "All spaces live in the Corpus field — open the Corpus full-frame and every colour is there to bring back.";
-              return;
-            }
-            stageModel.hl = -1; stageModel.energy = 1;
-            stageFoot.innerHTML = "<b>Every space lit</b> — all seven colours back on at once.";
-            refreshStageSide();
-            stageRedraw();
-          });
           sbox.appendChild(allRow);
           stageSideRows.push({ ci: -1, el: allRow });
           var KEYS = [["corpus","The Corpus"],["pillars","Tonight's Board"],["delorean","FUTUREZ"],["bank","BANKZ"],["wave","PLUGG"],["scope","Hummingbot"],["kaleido","Scout"],["voxels","Coder"],["paperhole","Tester / Grader"],["waterfall","Overseer"]];
@@ -6204,23 +6081,10 @@
           });
           if (typeof CORPUS_CLUSTERS !== "undefined"){
             CORPUS_CLUSTERS.forEach(function(C, ci){
-              var b = document.createElement("button");
-              b.type = "button"; b.className = "ss-row";
+              var b = document.createElement("div");
+              b.className = "ss-row ss-static";
               var col = "rgb(" + C.col[0] + "," + C.col[1] + "," + C.col[2] + ")";
               b.innerHTML = '<span class="fdot" style="background:' + col + '"></span>' + C.name + '<span class="fcount">' + C.records + "</span>";
-              b.addEventListener("click", function(){
-                if (!stageModel || stageModel.type !== "corpus"){
-                  stageFoot.textContent = C.name + " feeds the Corpus — open the Corpus full-frame to isolate it in the field.";
-                  return;
-                }
-                stageModel.hl = (stageModel.hl === ci) ? -1 : ci;
-                stageModel.energy = 1;
-                stageFoot.innerHTML = stageModel.hl >= 0
-                  ? "<b>" + C.name + "</b> isolated in the field — " + C.records + " records lit, the rest holds as a ghost. <b>All spaces</b> in this panel brings every colour back."
-                  : "<b>" + C.name + "</b> released — every space lit again.";
-                refreshStageSide();
-                stageRedraw();
-              });
               sbox.appendChild(b);
               stageSideRows.push({ ci: ci, el: b });
             });
@@ -6247,13 +6111,6 @@
             if (dx > 55 && stageSideHidden){ stageSideHidden = false; applyStageSide(); }
           }, { passive: true });
         }
-        stageCanvas._onIsolate = function(ci, newHl){
-          refreshStageSide();
-          var CC = CORPUS_CLUSTERS[ci];
-          stageFoot.innerHTML = newHl >= 0
-            ? "<b>" + CC.name + "</b> — pulled out of the field by hand and isolated: " + CC.records + " records lit, the rest holds as a ghost. Drag it again — or tap <b>All spaces</b> in the panel — to bring every colour back."
-            : "<b>" + CC.name + "</b> released — every space lit again.";
-        };
         function stagePick(ev){
           var m = stageModel;
           if (!m || !m.hit || !m.hit.length) return;
@@ -6285,9 +6142,9 @@
         var INFO = {
           corpus: { type:"corpus", c1:"#38bdf8", c2:"#f472b6", stage:"The corpus", sub:"Particle brain · 7 spaces · 397 records",
             title:"The Corpus — Particle Brain",
-            desc:"The whole desk as one particle brain, the way the record organises itself: <b>every space is a cluster in its own hue</b> — the Board in red, FUTUREZ orange, BANKZ yellow, PLUGG green, Hummingbot cyan, the Crew violet, Ideas pink in the cerebellum — with a pale spine tapering underneath. Cluster size follows the records each section reports. <b>The field is driven, not decorated:</b> the Kalshi price snapshot, the PLUGG lane file and the crew feed — refetched every 60 seconds — set each cluster's pulse, glow and pull, and a stale feed visibly slows its cluster down. <b>Click any single dot</b> to inspect the record it stands for. Below, the inspector's <b>FORM</b> morphs these same particles into a Wheel, Grid, Spheres or Ribbon — or into <b>Pillars</b>, Tonight's Board rebuilt as galaxies: the Board's dots rise into the 11 game towers at pick-probability height, scattered in clusters across the plot and cut by the white Kalshi plane, the other spaces standing as ribbed particle towers among them — or into the impossible-geometry set, <b>Penrose</b>, <b>Hexstar</b> and <b>Starburst</b>, chunky triangular beam-frames interlocked into stars, built from the same dots; <b>NATURES, AXES and WHAT SHOWS</b> restyle the field.",
+            desc:"The whole desk as one particle brain, the way the record organises itself: <b>every space is a cluster in its own hue</b> — the Board in red, FUTUREZ orange, BANKZ yellow, PLUGG green, Hummingbot cyan, the Crew violet, Ideas pink in the cerebellum — with a pale spine tapering underneath. Cluster size follows the records each section reports. <b>The field is driven, not decorated:</b> the Kalshi price snapshot, the PLUGG lane file and the crew feed — refetched every 60 seconds — set each cluster's pulse, glow and pull, and a stale feed visibly slows its cluster down. <b>Hover</b> a cluster to light it up — the field is turned and zoomed, never clicked. Below, the inspector's <b>FORM</b> morphs these same particles into a Wheel, Spheres, Chord or Treemap — or into <b>Pillars</b>, Tonight's Board rebuilt as galaxies: the Board's dots rise into the 11 game towers at pick-probability height, scattered in clusters across the plot and cut by the white Kalshi plane, the other spaces standing as ribbed particle towers among them — or into the impossible-geometry pair, <b>Hexstar</b> and <b>Starburst</b>, chunky triangular beam-frames interlocked into stars, built from the same dots; <b>NATURES, AXES and WHAT SHOWS</b> restyle the field.",
             stats:[["Spaces","7"],["Notes","27"],["Records","397"],["Particles","~3,400 · √-scaled by records"]],
-            tab:"board", target:".spiral-box", hint:"Grab a cluster and pull it out to isolate it · click a single dot to inspect it · drag empty space to orbit · scroll to dive in" },
+            tab:"board", target:".spiral-box", hint:"Drag to orbit · scroll to dive in · hover a cluster to light it up" },
           pillars: { type:"pillars", c1:"#34d399", c2:"#f87171", stage:"Probability pillars", sub:"Tonight's board · 11 games",
             title:"Tonight's Board — Probability Pillars",
             desc:"One skyscraper per game — a tiered 3D tower city you can orbit all the way around. <b>Height is the model's probability</b> for its pick; the thin white plane cuts each tower at the Kalshi price, so the distance from plane to crown is the edge. <b>Click a tower</b> and the camera pushes in on it; drag to walk around it, scroll to go closer.",
@@ -6295,27 +6152,27 @@
             tab:"board", target:".spiral-box", hint:"Drag to orbit the whole city · scroll or pinch to zoom · click a tower to fly in on its game" },
           delorean: { type:"corpus", hl:1, c1:"#22d3ee", c2:"#34d399", stage:"FUTUREZ · particle corpus", sub:"FUTUREZ · live eval",
             title:"FUTUREZ — Particle Corpus",
-            desc:"FUTUREZ as its own particle corpus: the desk's brain with the <b>FUTUREZ cluster lit orange</b> at the front while the other six spaces dim around it. Every dot rides its own tiny orbit — <b>scroll to zoom right into the cluster</b> and it opens into a micro-universe of moving points. <b>Tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. The eval underneath hasn't moved: $14.74 of room, size 1, alerts OFF.",
+            desc:"FUTUREZ as its own particle corpus: the desk's brain with the <b>FUTUREZ cluster lit orange</b> at the front while the other six spaces dim around it. Every dot rides its own tiny orbit — <b>scroll to zoom right into the cluster</b> and it opens into a micro-universe of moving points. <b>Watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The eval underneath hasn't moved: $14.74 of room, size 1, alerts OFF.",
             stats:[["Balance","$48,129.10"],["Room left","$14.74"],["Alerts","OFF"],["Size","1 · until room ≥ $100"]],
             tab:"progress", target:"#panel-futurez", hint:"Drag to orbit · scroll to zoom deep into the cluster · tap to morph its form" },
           bank: { type:"corpus", hl:2, c1:"#2dd4bf", c2:"#38bdf8", stage:"BANKZ · particle corpus", sub:"BANKZ · paper lanes",
             title:"BANKZ — Particle Corpus",
-            desc:"BANKZ as its own particle corpus: the desk's brain with the <b>BANKZ cluster lit yellow</b>, every dot drifting in its own tiny orbit — zoom right in and the cluster opens into a micro-universe. <b>Tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. The lanes are unchanged: L1 13/15 closes, L2 4/15, Fee-velocity 12/15, all three still under water.",
+            desc:"BANKZ as its own particle corpus: the desk's brain with the <b>BANKZ cluster lit yellow</b>, every dot drifting in its own tiny orbit — zoom right in and the cluster opens into a micro-universe. <b>Watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The lanes are unchanged: L1 13/15 closes, L2 4/15, Fee-velocity 12/15, all three still under water.",
             stats:[["L1","-$38.01 · 13/15 closes"],["L2","-$8.88 · 4/15 closes"],["Fee-velocity","-$33.34 · 12/15 closes"],["Exam","15 closes per lane"]],
             tab:"progress", target:"#panel-bankz", hint:"Drag to orbit · scroll to zoom deep into the cluster · tap to morph its form" },
           wave: { type:"corpus", hl:3, c1:"#38bdf8", c2:"#34d399", stage:"PLUGG · particle corpus", sub:"PLUGG · Kalshi paper",
             title:"PLUGG — Particle Corpus",
-            desc:"PLUGG as its own particle corpus — and because its <b>304 scored records</b> dwarf every other space, its green cluster is the biggest thing in the brain, every dot drifting in its own tiny orbit. <b>Scroll to zoom right into it</b>; <b>tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter.",
+            desc:"PLUGG as its own particle corpus — and because its <b>304 scored records</b> dwarf every other space, its green cluster is the biggest thing in the brain, every dot drifting in its own tiny orbit. <b>Scroll to zoom right into it</b>; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter.",
             stats:[["Scored","304"],["Record","187–117"],["Win rate","61.5%"],["Brier","0.2337 vs market ~0.1984"]],
             tab:"progress", target:"#panel-plugg", hint:"Drag to orbit · scroll to zoom deep into the cluster · tap to morph its form" },
           scope: { type:"corpus", hl:4, c1:"#34d399", c2:"#fbbf24", stage:"Hummingbot · particle corpus", sub:"Hummingbot · paper · stale",
             title:"Hummingbot — Particle Corpus",
-            desc:"Hummingbot as its own particle corpus: the desk's brain with the <b>Hummingbot cluster lit cyan</b>, every dot drifting in its own tiny orbit. <b>Tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. The cluster is the lane's history, not a live feed — the last fill was Oct 26 and the lane has been flat since.",
+            desc:"Hummingbot as its own particle corpus: the desk's brain with the <b>Hummingbot cluster lit cyan</b>, every dot drifting in its own tiny orbit. <b>Watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The cluster is the lane's history, not a live feed — the last fill was Oct 26 and the lane has been flat since.",
             stats:[["Trades","29"],["Net P&L","-$0.34 USDT"],["Round trips","13"],["Last fill","Oct 26 · stale"]],
             tab:"progress", target:"#panel-hummingbot", hint:"Drag to orbit · scroll to zoom deep into the cluster · tap to morph its form" },
           kaleido: { type:"corpus", hl:5, c1:"#38bdf8", c2:"#a78bfa", stage:"Scout · particle corpus", sub:"Scout · crew seat 01",
             title:"Scout — Particle Corpus",
-            desc:"The scout's own particle corpus: the desk's brain with the <b>Crew cluster lit violet</b> — the space this seat feeds — every dot drifting in its own tiny orbit. <b>Tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. What this seat is actually doing is decided by the crew feed — open its section to read it.",
+            desc:"The scout's own particle corpus: the desk's brain with the <b>Crew cluster lit violet</b> — the space this seat feeds — every dot drifting in its own tiny orbit. <b>Watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. What this seat is actually doing is decided by the crew feed — open its section to read it.",
             stats:[["Seat","01"],["Role","finds candidate setups"],["Feed","futures_crew_state.json"]],
             tab:"crew", target:".crew-card[data-seat=\"0\"]", hint:"Drag to orbit · scroll to zoom deep into the cluster · open its section for the live feed" },
           voxels: { type:"voxels", c1:"#fb923c", c2:"#fbbf24", stage:"Voxel build stack", sub:"Coder · crew seat 02",
@@ -6325,12 +6182,12 @@
             tab:"crew", target:".crew-card[data-seat=\"1\"]", hint:"Drag to walk around the stack · open its section for the live feed" },
           paperhole: { type:"corpus", hl:5, c1:"#f472b6", c2:"#38bdf8", stage:"Tester / Grader · particle corpus", sub:"Tester / Grader · crew seat 03",
             title:"Tester / Grader — Particle Corpus",
-            desc:"The grader's own particle corpus: the desk's brain with the <b>Crew cluster lit violet</b>, every dot drifting in its own tiny orbit. <b>Tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. What reaches this seat gets graded: net, profit factor, win rate, biggest loss and Monte Carlo are all checked before anything passes.",
+            desc:"The grader's own particle corpus: the desk's brain with the <b>Crew cluster lit violet</b>, every dot drifting in its own tiny orbit. <b>Watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. What reaches this seat gets graded: net, profit factor, win rate, biggest loss and Monte Carlo are all checked before anything passes.",
             stats:[["Seat","03"],["Role","backtests + Monte Carlo"],["Exam bar","PF ≥ 1.5 · WR ≥ 60%"]],
             tab:"crew", target:".crew-card[data-seat=\"2\"]", hint:"Drag to orbit · scroll to zoom deep into the cluster · open its section for the live feed" },
           waterfall: { type:"corpus", hl:5, c1:"#fbbf24", c2:"#a78bfa", stage:"Overseer · particle corpus", sub:"Overseer · crew seat 04",
             title:"Overseer — Particle Corpus",
-            desc:"The overseer's own particle corpus: the desk's brain with the <b>Crew cluster lit violet</b> — the whole pipeline as one field the overseer reads to make the call, every dot drifting in its own tiny orbit. <b>Tap it</b> to morph the same particles through all twenty-one forms — brain, wheel, grid, spheres, ribbon, stream, flow, chord, clock, calendar, waves, columns, pillars, penrose, hexstar, starburst, heatmap, treemap, timeline, graph and scatter. The call itself is published in the crew feed, not drawn here.",
+            desc:"The overseer's own particle corpus: the desk's brain with the <b>Crew cluster lit violet</b> — the whole pipeline as one field the overseer reads to make the call, every dot drifting in its own tiny orbit. <b>Watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The call itself is published in the crew feed, not drawn here.",
             stats:[["Seat","04"],["Role","runs the pipeline, calls verdicts"],["Feed","futures_crew_state.json"]],
             tab:"crew", target:".crew-card[data-seat=\"3\"]", hint:"Drag to orbit · scroll to zoom deep into the cluster · open its section for the live feed" }
         };
@@ -6355,7 +6212,7 @@
         var elViOut = document.getElementById("vi-out");
         function readout(){
           var inf = INFO[cur];
-          elReadout.innerHTML = "<b>" + esc(inf.type.toUpperCase()) + "</b> · ZOOM " + Math.round((vm.zoom || 1) * 100) + "%<br /><b>DRAG</b> ORBIT · <b>SCROLL</b> ZOOM<br /><b>TAP</b> INTERACT";
+          elReadout.innerHTML = "<b>" + esc(inf.type.toUpperCase()) + "</b> · ZOOM " + Math.round((vm.zoom || 1) * 100) + "%<br /><b>DRAG</b> ORBIT · <b>SCROLL</b> ZOOM<br /><b>HOVER</b> HIGHLIGHTS";
         }
         /* ---------- synchronised status pill ----------
            Every change announces itself WHILE the canvas moves, not
@@ -6418,7 +6275,7 @@
           elViStats.innerHTML = inf.stats.map(function(s){
             return '<div class="vi-stat"><span class="k">' + esc(s[0]) + '</span><span class="v">' + esc(s[1]) + "</span></div>";
           }).join("");
-          elViOut.innerHTML = '<span class="dim">Readout:</span> tap the model.';
+          elViOut.innerHTML = '<span class="dim">Readout:</span> drag to orbit · scroll to zoom.';
           elHint.textContent = inf.hint;
           readout();
         }
@@ -6451,7 +6308,7 @@
           if (vm.w) drawModel(vm, 0.016);
           fieldSync();
           if (window.__mcSyncFolders) window.__mcSyncFolders();
-          if (inf.type === "corpus") mcStatus("Showing " + inf.stage + " — its cluster lights, the rest dims…", inf.stage + " lit in the field. Grab a cluster and pull it out to isolate it.");
+          if (inf.type === "corpus") mcStatus("Showing " + inf.stage + " — its cluster lights, the rest dims…", inf.stage + " lit in the field.");
         }
         var items = document.querySelectorAll(".vitem");
         for (var i = 0; i < items.length; i++){
@@ -6460,16 +6317,15 @@
           })(items[i]);
         }
         setInfo("corpus");
-        /* ---------- the stage's in-field bar + the field answering ----------
+        /* ---------- the stage's in-field bar ----------
            The bar floating in the stage steps the form and cycles the
-           nature without leaving the field; when a hand pulls a
-           cluster out, the isolate chip appears in the same bar and
-           the readout + status pill report what the hand did. */
+           nature without leaving the field. That is all it carries:
+           no isolation chip, no All spaces reset — the field takes
+           no clicks, so no space can ever get stuck lit alone. */
         var fieldbar = document.getElementById("v-fieldbar");
         var vfForm = document.getElementById("vf-form");
         var vfNature = document.getElementById("vf-nature");
-        var vfIso = document.getElementById("vf-iso");
-        var vfIsoName = document.getElementById("vf-iso-name");
+        var vfClock = document.getElementById("vf-clock");
         function fieldSync(){
           if (!fieldbar) return;
           var isCorpus = vm.type === "corpus";
@@ -6477,23 +6333,18 @@
           if (!isCorpus) return;
           vfForm.textContent = corpusFormLabel(vm.form || "brain");
           vfNature.textContent = "Nature · " + (vm.nature || "pulse");
-          var iso = vm.hl >= 0 && CORPUS_CLUSTERS[vm.hl];
-          vfIso.hidden = !iso;
-          if (iso) vfIsoName.textContent = CORPUS_CLUSTERS[vm.hl].name;
-        }
-        vc._onIsolate = function(ci, newHl){
-          fieldSync();
-          if (window.__mcSyncFolders) window.__mcSyncFolders();
-          var CC = CORPUS_CLUSTERS[ci];
-          if (newHl >= 0){
-            elViOut.innerHTML = "<b>" + esc(CC.name) + "</b> — pulled out of the field by hand and isolated: " + CC.records + " records lit, the rest of the brain holds as a ghost. Drag it again — or use the ✕ in the field's bar — to release it.";
-            mcStatus("Isolating " + CC.name + "…", CC.name + " isolated — " + CC.records + " records lit, the rest a ghost.");
-          } else {
-            elViOut.innerHTML = "<b>" + esc(CC.name) + "</b> released — every space lit again.";
-            mcStatus("Releasing " + CC.name + "…", "Every space lit again.");
+          if (vfClock){
+            vfClock.hidden = (vm.form || "brain") !== "clock";
+            vfClock.textContent = "Clock · " + (MC_CLOCK_STYLE === "roman" ? "Roman numeral" : "Traditional");
           }
-          tickOut();
-        };
+        }
+        window.__mcClockSync = function(){ fieldSync(); };
+        if (vfClock) vfClock.addEventListener("click", function(){
+          mcClockToggle();
+          fieldSync();
+          mcStatus("Clock face — " + (MC_CLOCK_STYLE === "roman" ? "Roman numeral" : "Traditional") + "…", "The clock wears " + (MC_CLOCK_STYLE === "roman" ? "Roman numerals" : "traditional numerals") + " now — same real ET time on the hands.");
+          if (vm.w) drawModel(vm, 0.016);
+        });
         function stepViewerForm(dir){
           if (vm.type !== "corpus") return;
           var keys = corpusFormKeys();
@@ -6520,18 +6371,42 @@
           fieldSync();
           if (vm.w) drawModel(vm, 0.016);
         });
-        document.getElementById("vf-iso-x").addEventListener("click", function(){
-          if (vm.hl >= 0){
-            var CC = CORPUS_CLUSTERS[vm.hl];
-            vm.hl = -1; vm.energy = 1;
-            elViOut.innerHTML = "<b>" + esc(CC.name) + "</b> released — every space lit again.";
-            mcStatus("Releasing " + CC.name + "…", "Every space lit again.");
-            tickOut();
-          }
-          fieldSync();
-          if (vm.w) drawModel(vm, 0.016);
-        });
         fieldSync();
+        /* ---------- AUTO-MORPH — the fields stay alive on their own ----------
+           About every 30 seconds EVERY Corpus field on the page —
+           the stage, each space's own brain, the full-frame view —
+           flies its same dots into a different form, picked at
+           random from the fourteen. It is a Motion setting
+           (MC_MOTION.morph, the Auto-morph toggle in View —
+           turning, mirrored in the full-frame inspector): off means
+           the fields hold whatever form they were left in. A field
+           under the hand is skipped that round, and the clock
+           restarts whenever the page is hidden or the toggle moves. */
+        var morphLast = Date.now();
+        window.__mcMorphReset = function(){ morphLast = Date.now(); };
+        setInterval(function(){
+          if (!MC_MOTION.morph || REDUCED || document.hidden){ morphLast = Date.now(); return; }
+          var now = Date.now();
+          if (now - morphLast < 30000) return;
+          morphLast = now;
+          var keys = corpusFormKeys();
+          for (var mi2 = 0; mi2 < MODELS.length; mi2++){
+            var mm2 = MODELS[mi2];
+            if (!mm2 || mm2.type !== "corpus" || mm2.dragging) continue;
+            var cur2 = mm2.form || "brain", nx3 = cur2, guard = 0;
+            while (nx3 === cur2 && guard++ < 8) nx3 = keys[Math.floor(Math.random() * keys.length)];
+            if (nx3 === cur2) continue;
+            mm2.form = nx3; mm2.energy = 1;
+            if (mm2.c && mm2.c._fieldSync) mm2.c._fieldSync();
+          }
+          var fbtns2 = document.querySelectorAll("#mc-forms .mc-btn");
+          for (var fi9 = 0; fi9 < fbtns2.length; fi9++)
+            fbtns2[fi9].setAttribute("aria-pressed", fbtns2[fi9].getAttribute("data-form") === (vm.form || "brain") ? "true" : "false");
+          fieldSync();
+          if (window.__mcRefreshSi) window.__mcRefreshSi();
+          mcStatus("Auto-morph — every field reshaped itself…", "The fields morphed on their own — this stage is a " + corpusFormLabel(vm.form || "brain") + " now. Auto-morph sits in View — turning if you want them to hold still.");
+          if (vm.w) drawModel(vm, 0.016);
+        }, 1000);
         /* ---------- hover readout: the hand names what it touches ----------
            Moving over the field names the cluster under the pointer —
            what it is, how much of the record it holds, and what a
@@ -6547,7 +6422,7 @@
           var col = "rgb(" + CC.col[0] + "," + CC.col[1] + "," + CC.col[2] + ")";
           var FD = (typeof CORPUS_FEED !== "undefined") ? CORPUS_FEED[ci] : null;
           var actNow = FD ? ((vm.actAmt && vm.actAmt[ci] != null) ? vm.actAmt[ci] : FD.act) : 0;
-          hoverEl.innerHTML = "<b style=\"color:" + col + "\">●</b> " + esc(CC.name) + " <span class=\"vh-n\">· " + CC.records + " records · " + CC.notes + (CC.notes === 1 ? " note" : " notes") + (FD ? " · activity " + Math.round(actNow * 100) + "%" : "") + (vm.hl === ci ? " · isolated — pull again to release" : " · pull it out to isolate · click a dot to inspect it") + "</span>";
+          hoverEl.innerHTML = "<b style=\"color:" + col + "\">●</b> " + esc(CC.name) + " <span class=\"vh-n\">· " + CC.records + " records · " + CC.notes + (CC.notes === 1 ? " note" : " notes") + (FD ? " · activity " + Math.round(actNow * 100) + "%" : "") + (vm.hl === ci ? " · lit in this view" : " · drag to turn · scroll to zoom") + "</span>";
           hoverEl.style.left = xy[0] + "px";
           hoverEl.style.top = xy[1] + "px";
           hoverEl.hidden = false;
@@ -6672,18 +6547,6 @@
               fbtns[fi].setAttribute("aria-pressed", fbtns[fi].getAttribute("data-form") === nx2 ? "true" : "false");
             elViOut.innerHTML = "<b>" + esc(INFO[cur].title) + "</b> — form: <b>" + corpusFormLabel(nx2) + "</b>. The same particles, rearranged — drag to orbit it, scroll to zoom right into its cluster and watch the dots work.";
             fieldSync();
-          } else if (vm.type === "corpus"){
-            vm.hl = (vm.hl == null ? -1 : vm.hl) + 1;
-            if (vm.hl >= CORPUS_CLUSTERS.length) vm.hl = -1;
-            if (vm.hl < 0){
-              elViOut.innerHTML = "<b>The Corpus</b> — every space lit again. Tap to light one space at a time.";
-            } else {
-              var CC = CORPUS_CLUSTERS[vm.hl];
-              elViOut.innerHTML = "<b>" + esc(CC.name) + "</b> — " + CC.notes + (CC.notes === 1 ? " note" : " notes") + " · " + CC.records + " records, lit in the brain while the rest dims. Tap again for the next space.";
-              mcStatus("Lighting " + CC.name + "…", CC.records + " records lit — the rest of the brain holds as a ghost.");
-            }
-            tickOut();
-            fieldSync();
           } else if (vm.type === "pillars"){
             var gi = pickPillar(x, y);
             if (gi >= 0){
@@ -6720,12 +6583,9 @@
             vm.energy = 1;
             return;
           }
-          /* a press on a cluster grabs the cluster, not the camera:
-             the field is the control surface */
-          if (vm.type === "corpus" && corpusGrabStart(vm, xy[0], xy[1])){
-            vm._grabPress = true;
-            return;
-          }
+          /* a press on the Corpus only ever starts a drag: the
+             field is turned and zoomed, never clicked — nothing on
+             the canvas selects, isolates or inspects any more */
           ptrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
           var keys = Object.keys(ptrs);
           if (keys.length === 1) vdrag = { moved: 0, pinch: 0, lx: ev.clientX, ly: ev.clientY };
@@ -6780,25 +6640,14 @@
         });
         function vend(ev){
           if (vScopeDrag){ vScopeDrag = false; return; }
-          if (vm._grabPress){
-            vm._grabPress = false;
-            var gm = vm.grabMoved || 0;
-            corpusGrabEnd(vm);
-            vdrag = null;
-            /* a real pull already isolated (or released) the cluster
-               in corpusGrabEnd — only a near-still press counts as
-               the old tap: light the next space / cycle the form */
-            if (gm < 6){
-              var xy2 = localXY(ev);
-              tapAction(xy2[0], xy2[1]);
-            }
-            return;
-          }
           var was = vdrag;
           delete ptrs[ev.pointerId];
           if (!Object.keys(ptrs).length){
             vdrag = null;
-            if (was && was.moved < 6){
+            /* a tap does a model's job only on the non-Corpus
+               models — on the Corpus a tap is just a touch: the
+               field answers drags and scrolls, never clicks */
+            if (was && was.moved < 6 && vm.type !== "corpus"){
               var xy = localXY(ev);
               tapAction(xy[0], xy[1]);
             }
@@ -6888,9 +6737,10 @@
               })(sbtns[i]);
             }
           }
-          /* ----- SHOW ALL — the one control that always brings every
-             colour back: isolation released, range and record filter
-             cleared, everything that shows switched back on ----- */
+          /* ----- SHOW ALL — resets the explore filters: range and
+             record filter cleared, everything that shows switched
+             back on. It is a filter reset only — there is no
+             isolation anywhere for it to release. ----- */
           function syncFolderRows(){
             var rows = document.querySelectorAll(".mc-folders .folder-row");
             for (var i = 0; i < rows.length; i++){
@@ -6913,38 +6763,16 @@
             fadeFolders("all");
             syncFolderRows();
             fieldSync();
-            elViOut.innerHTML = "<b>Every space lit</b> — isolation, filters and ranges cleared: all seven colours back on at once.";
+            elViOut.innerHTML = "<b>Every space lit</b> — filters and ranges cleared: all seven colours on at once, as always.";
             mcStatus("Showing every space…", "All spaces lit — every colour back on.");
             tickOut();
             redraw();
           }
           var saBtn = document.getElementById("mc-showall");
           if (saBtn) saBtn.addEventListener("click", showAllSpaces);
-          var vfAll = document.getElementById("vf-all");
-          if (vfAll) vfAll.addEventListener("click", showAllSpaces);
-          /* ----- region rows in the rail: tap one to isolate it in
-             the field, tap All spaces to bring every colour back ----- */
-          var frows = document.querySelectorAll(".mc-folders .folder-row");
-          for (var fi2 = 0; fi2 < frows.length; fi2++){
-            (function(row){
-              row.addEventListener("click", function(){
-                var ci = parseInt(row.getAttribute("data-ci"), 10);
-                if (ci < 0){ showAllSpaces(); return; }
-                toCorpus();
-                vm.hl = (vm.hl === ci) ? -1 : ci;
-                vm.energy = 1;
-                var CC = CORPUS_CLUSTERS[ci];
-                if (vm.hl >= 0){
-                  elViOut.innerHTML = "<b>" + esc(CC.name) + "</b> — isolated from the regions list: " + CC.records + " records lit, the rest holds as a ghost. <b>Show all spaces</b> brings every colour back.";
-                  mcStatus("Isolating " + CC.name + "…", CC.name + " isolated — " + CC.records + " records lit.");
-                } else {
-                  elViOut.innerHTML = "<b>" + esc(CC.name) + "</b> released — every space lit again.";
-                  mcStatus("Releasing " + CC.name + "…", "Every space lit again.");
-                }
-                tickOut(); syncFolderRows(); fieldSync(); redraw();
-              });
-            })(frows[fi2]);
-          }
+          /* ----- region rows in the rail are a legend only: they
+             carry no click handler at all, so no tap in the spaces
+             list can isolate a space or leave the field stuck ----- */
           syncFolderRows();
           /* ----- MOTION: the toggles and sliders are LIVE — they
              restyle every Corpus field on the page the moment they
@@ -6962,6 +6790,7 @@
                   if (k === "drift") MC_MOTION.drift = on;
                   if (k === "glow") MC_MOTION.glow = on;
                   if (k === "ease") MC_MOTION.ease = on;
+                  if (k === "morph"){ MC_MOTION.morph = on; if (window.__mcMorphReset) window.__mcMorphReset(); }
                   applyMcSettings();
                   mcStatus("Turning — " + btn.textContent + (on ? " on" : " off") + ", on every field…", "Every Corpus field now runs with " + btn.textContent.toLowerCase() + (on ? " on." : " off."));
                   redraw();
@@ -7356,6 +7185,7 @@
         /* stage inspector controls: form, nature, all spaces, motion */
         var siForms = document.getElementById("si-forms");
         var siNature = document.getElementById("si-nature");
+        var siClock = document.getElementById("si-clock");
         function refreshSi(){
           if (!siForms) return;
           var cur = (typeof stageModel !== "undefined" && stageModel && stageModel.type === "corpus") ? (stageModel.form || "brain") : "brain";
@@ -7364,7 +7194,18 @@
             btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-form") === cur ? "true" : "false");
           if (siNature && typeof stageModel !== "undefined" && stageModel && stageModel.type === "corpus")
             siNature.textContent = "Nature · " + (stageModel.nature ? stageModel.nature.charAt(0).toUpperCase() + stageModel.nature.slice(1) : "Pulse");
+          if (siClock && typeof MC_CLOCK_STYLE !== "undefined")
+            siClock.textContent = "Clock · " + (MC_CLOCK_STYLE === "roman" ? "Roman numeral" : "Traditional");
         }
+        window.__mcRefreshSi = refreshSi;
+        (function(){
+          var prevSync = window.__mcClockSync;
+          window.__mcClockSync = function(){ if (prevSync) prevSync(); refreshSi(); };
+        })();
+        if (siClock) siClock.addEventListener("click", function(){
+          if (typeof mcClockToggle === "function") mcClockToggle();
+          refreshSi(); refitStage();
+        });
         if (siForms && typeof CORPUS_FORMS !== "undefined"){
           CORPUS_FORMS.forEach(function(f){
             var b = document.createElement("button");
@@ -7442,15 +7283,16 @@
     <script>
       "use strict";
       /* ============================================================
-         SOUND — smooth, modern UI sounds, synthesised live.
-         No audio files, no retro square-wave bleeps: every sound is
-         a soft sine / triangle tone with a fast attack, a smooth
-         exponential decay and a gentle low-pass, kept quiet so
-         clicking around, editing and switching feels tactile
-         without ever getting annoying. Sounds are OFF by default —
-         the dashboard loads silent — and the Sound toggles in the
-         top bar and the full-frame header turn them back on. The
-         context only starts on the first real gesture (browser rule).
+         SOUND — slider sounds only, synthesised live.
+         Clicking and tapping make NO sound anywhere on this page —
+         the old per-click tones are gone for good. The only UI
+         sounds left are the sliders': a soft tick while a slider
+         moves and a gentle two-note settle when it is let go. (The
+         login gate's unlock sound is separate and untouched.)
+         Sounds are OFF by default — the dashboard loads silent —
+         and the Sound toggles in the top bar and the full-frame
+         header turn the slider sounds on. The context only starts
+         on the first real gesture (browser rule).
          ============================================================ */
       (function(){
         var sfxOn = false, actx = null, master = null, lastTick = 0;
@@ -7481,14 +7323,9 @@
         }
         function play(kind){
           if (!sfxOn) return;
-          if (kind === "tap"){ tone(640, 470, 0.09, "sine", 0.10); tone(1280, 940, 0.05, "sine", 0.03); }
-          else if (kind === "select"){ tone(540, 540, 0.07, "sine", 0.08); tone(810, 810, 0.10, "sine", 0.07, 0.055); }
-          else if (kind === "on"){ tone(660, 920, 0.11, "sine", 0.09); }
-          else if (kind === "off"){ tone(520, 340, 0.11, "sine", 0.08); }
-          else if (kind === "tab"){ tone(430, 640, 0.12, "triangle", 0.07); }
-          else if (kind === "expand"){ tone(260, 880, 0.30, "sine", 0.08); tone(520, 1320, 0.24, "sine", 0.03, 0.05); }
-          else if (kind === "close"){ tone(760, 300, 0.22, "sine", 0.07); }
-          else if (kind === "all"){ [523, 659, 784].forEach(function(f, i){ tone(f, f, 0.14, "sine", 0.07, i * 0.06); }); }
+          /* slider sounds only — there is deliberately no tap,
+             click, tab, expand or close sound left to play */
+          if (kind === "select"){ tone(540, 540, 0.07, "sine", 0.08); tone(810, 810, 0.10, "sine", 0.07, 0.055); }
           else if (kind === "tick"){ tone(980, 900, 0.035, "sine", 0.035); }
         }
         window.__sfxPlay = play;
@@ -7506,22 +7343,7 @@
           var t = ev.target;
           if (t && t.tagName === "INPUT" && t.type === "range") play("select");
         });
-        document.addEventListener("click", function(ev){
-          var el = ev.target && ev.target.closest ? ev.target.closest("button, [role='button'], select, .tile, canvas") : null;
-          if (!el) return;
-          if (el.classList.contains("sound-btn")) return; /* the toggles speak for themselves below */
-          if (el.id === "stage-close"){ play("close"); return; }
-          if (el.classList.contains("expand-btn") || el.id === "vz-expand"){ play("expand"); return; }
-          if (el.id === "mc-showall" || el.id === "si-all" || el.id === "vf-all"){ play("all"); return; }
-          if (el.classList.contains("tab-btn")){ play("tab"); return; }
-          if (el.classList.contains("mc-btn") || el.classList.contains("pal-row")){
-            play(el.getAttribute("aria-pressed") === "true" ? "on" : "off"); return;
-          }
-          if (el.classList.contains("sort-btn") || el.classList.contains("vitem") || el.classList.contains("folder-row") || el.classList.contains("ss-row")){
-            play(el.getAttribute("aria-pressed") === "true" || el.classList.contains("on") || el.getAttribute("aria-selected") === "true" ? "select" : "tap"); return;
-          }
-          play("tap");
-        });
+        /* no click listener at all: clicks and taps are silent */
         function syncToggles(){
           var btns = document.querySelectorAll(".sound-btn");
           for (var i = 0; i < btns.length; i++){
@@ -7534,7 +7356,8 @@
           toggles[i].addEventListener("click", function(){
             sfxOn = !sfxOn;
             syncToggles();
-            if (sfxOn) play("on");
+            /* the toggle itself is silent too — it only arms or
+               disarms the slider sounds */
           });
         }
         syncToggles();
@@ -7654,6 +7477,7 @@
           if (k === "drift") MC_MOTION.drift = on;
           if (k === "glow") MC_MOTION.glow = on;
           if (k === "ease") MC_MOTION.ease = on;
+          if (k === "morph"){ MC_MOTION.morph = on; if (window.__mcMorphReset) window.__mcMorphReset(); }
           applyMcSettings();
         });
         bindToggleRow("si-viewtoggles", "#mc-viewtoggles .mc-btn", "data-view", function(k, on){
@@ -7720,6 +7544,7 @@
             pressToggle("#si-motion .mc-btn", "data-motion", "drift", !!MC_MOTION.drift);
             pressToggle("#si-motion .mc-btn", "data-motion", "glow", !!MC_MOTION.glow);
             pressToggle("#si-motion .mc-btn", "data-motion", "ease", !!MC_MOTION.ease);
+            pressToggle("#si-motion .mc-btn", "data-motion", "morph", !!MC_MOTION.morph);
           }
           if (t){
             pressVal("#si-orders .mc-btn", "data-order", t.order || "size");
