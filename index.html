@@ -1339,44 +1339,71 @@
           repeating-linear-gradient(90deg, rgba(0,0,0,.04) 0 1px, transparent 1px 56px);
       }
 
-      /* ---------- P&L strip — the big number at the top ---------- */
+      /* ---------- P&L strip — a quiet corner figure, same chrome as the Corpus panels ---------- */
       .pnl-strip{
-        margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 30px;
-        border:1px solid rgba(34,197,94,.45); border-top:2px solid #22c55e;
-        background:linear-gradient(180deg, rgba(34,197,94,.10), rgba(34,197,94,.02) 55%), #060806;
-        padding:14px 18px 13px;
-        box-shadow:0 14px 34px rgba(0,0,0,.5), 0 0 34px rgba(34,197,94,.08);
+        margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px;
+        border:1px solid var(--line2);
+        background:linear-gradient(180deg, rgba(255,255,255,.028), rgba(255,255,255,0) 44%), #0a0c0a;
+        padding:10px 16px;
+        box-shadow:0 10px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05);
       }
-      .pnl-main{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; min-width:min(430px, 100%); }
       .pnl-k{
         font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.12em;
-        color:var(--ink-dim); text-transform:uppercase; width:100%;
+        color:var(--ink); text-transform:uppercase;
       }
-      .pnl-v{
-        font-family:var(--mono); font-size:clamp(38px, 5.4vw, 54px); font-weight:700; line-height:1.02;
-        color:#4ade80; text-shadow:0 0 26px rgba(74,222,128,.35);
+      .pnl-sub{ font-size:12px; color:var(--ink-dim); }
+      .pnl-stats{
+        display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px;
+        font-family:var(--mono); font-size:11.5px; color:var(--ink-dim);
       }
-      .pnl-sub{ font-size:12.5px; color:var(--ink-dim); }
-      .pnl-sub b{ color:#4ade80; }
-      .pnl-stats{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 22px; margin-left:auto; }
-      .pnl-stat{ display:flex; flex-direction:column; }
-      .pnl-stat b{ font-family:var(--mono); font-size:17px; font-weight:700; color:var(--ink); line-height:1.15; }
-      .pnl-stat small{ font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; color:var(--ink-faint); text-transform:uppercase; }
+      .pnl-stats b{ color:var(--ink); font-weight:600; }
       .pnl-badge{
-        font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.1em;
-        border:1px solid var(--line2); color:var(--ink-dim); padding:5px 9px; border-radius:3px;
+        font-family:var(--mono); font-size:9.5px; font-weight:700; letter-spacing:.1em;
+        border:1px solid var(--line2); color:var(--ink-faint); padding:3px 7px; border-radius:3px;
+        text-transform:uppercase;
       }
       .pnl-link{
-        appearance:none; cursor:pointer; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.06em;
-        background:#22c55e; color:#052e16; border:1px solid #22c55e; border-radius:6px;
-        padding:9px 13px; min-height:38px;
+        appearance:none; cursor:pointer; font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.04em;
+        background:transparent; color:var(--ink-dim); border:1px solid var(--line2); border-radius:6px;
+        padding:6px 10px; min-height:32px;
       }
-      .pnl-link:hover{ background:#4ade80; border-color:#4ade80; }
-      html.day .pnl-strip{ background:linear-gradient(180deg, rgba(34,197,94,.12), rgba(34,197,94,.03) 55%), #ffffff; }
-      html.day .pnl-v{ color:#16a34a; text-shadow:none; }
+      .pnl-link:hover{ color:var(--ink); border-color:var(--ink-faint); }
+      .pnl-v{
+        margin-left:auto; font-family:var(--mono); font-size:20px; font-weight:700; line-height:1;
+        color:var(--green);
+      }
+      html.day .pnl-strip{ background:#ffffff; box-shadow:0 10px 28px rgba(0,0,0,.08); }
+      html.day .pnl-v{ color:#16a34a; }
       @media (max-width: 640px){
-        .pnl-stats{ margin-left:0; }
-        .pnl-main{ min-width:0; }
+        .pnl-v{ margin-left:0; }
+      }
+
+      /* ---------- minimal top — just “hive”, as clean as the terminal ----------
+         No bar, no border, no panel, no second green: the word sits
+         on the black in the terminal's mono, and the only colour at
+         the top is the P&L figure itself, in the one profit green
+         (--green) every other profit number on the desk uses. */
+      .hive-head{
+        display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 16px;
+        padding:4px 2px 12px; background:transparent; border:0; box-shadow:none;
+      }
+      .hive-word{
+        font-family:var(--mono); font-size:24px; font-weight:700; letter-spacing:-.03em;
+        line-height:1; color:var(--ink); text-transform:lowercase;
+      }
+      .hive-meta{
+        margin-left:auto; display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 16px;
+        font-family:var(--mono); font-size:12px; color:var(--ink-faint);
+      }
+      .hive-pnl{ font-size:14px; font-weight:700; color:var(--green); }
+      html.day .hive-pnl{ color:#16a34a; }
+      .hive-btn{
+        appearance:none; cursor:pointer; background:transparent; border:0; padding:4px 2px; min-height:32px;
+        font-family:var(--mono); font-size:11px; color:var(--ink-faint); letter-spacing:.04em;
+      }
+      .hive-btn:hover{ color:var(--ink); }
+      @media (max-width: 640px){
+        .hive-meta{ margin-left:0; }
       }
     </style>
   </head>
@@ -1525,49 +1552,17 @@
     </script>
     <div class="wrap">
 
-      <!-- ================= HEADER ================= -->
-      <div class="topbar">
-        <div class="wordmark-block">
-          <div class="wordmark">Will's <span class="wm-light">Hive Mind</span></div>
-          <div class="rainbow-rule" aria-hidden="true"><i style="background:#14532d"></i><i style="background:#166534"></i><i style="background:#15803d"></i><i style="background:#16a34a"></i><i style="background:#22c55e"></i><i style="background:#4ade80"></i><i style="background:#86efac"></i></div>
-          <div class="wm-sub">The council's record · every model, one brain</div>
-        </div>
-        <div>
-          <div class="date">Wednesday, December 2, 2026</div>
-          <div class="clock"><span id="clock">--:--:--</span> <small>ET · tonight's board</small></div>
-        </div>
-        <div class="chips">
-          <span class="chip live">● <b>LIVE EVAL</b> · FUTUREZ only</span>
-          <span class="chip paper">● <b>PAPER</b> · BANKZ · PLUGG · Hummingbot</span>
-          <span class="chip bt">● <b>BACKTEST</b> · every new idea</span>
-          <span class="chip">Alerts: <b>OFF</b> everywhere</span>
-          <button class="chip theme-btn" id="theme-toggle" type="button" aria-pressed="false">◐ Day mode</button>
-          <button class="chip theme-btn sound-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Toggle interface sounds">♪ Sound off</button>
-        </div>
-        <div class="freshline">
-          <span>Scoreboard lanes refetch every 60s · next check in <span id="countdown">60</span>s</span>
-          <span id="lane-fresh">lanes: not checked yet</span>
-          <span id="kalshi-fresh">kalshi: not checked yet</span>
-        </div>
-      </div>
+      <!-- ================= HEADER — just “hive”, terminal-clean ================= -->
+      <header class="hive-head">
+        <span class="hive-word">hive</span>
+        <span class="hive-meta">
+          <span class="hive-pnl" title="Master v3 net P&amp;L — backtest, Nov 23 – Dec 3, 2026">+$1,253.60</span>
+          <span><span id="clock">--:--:--</span> ET</span>
+          <button class="hive-btn" id="theme-toggle" type="button" aria-pressed="false">◐ Day mode</button>
+          <button class="hive-btn sound-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Toggle interface sounds">♪ Sound off</button>
+        </span>
+      </header>
 
-
-      <!-- ================= P&L — TOP OF THE DESK ================= -->
-      <div class="pnl-strip" aria-label="Master v3 profit and loss, backtest">
-        <div class="pnl-main">
-          <span class="pnl-k">Master v3 · Net P&amp;L</span>
-          <span class="pnl-v">+$1,253.60</span>
-          <span class="pnl-sub">as run · <b>+$665.80</b> at size 1 · Nov 23 – Dec 3, 2026</span>
-        </div>
-        <div class="pnl-stats">
-          <span class="pnl-stat"><b>7.918</b><small>Profit factor</small></span>
-          <span class="pnl-stat"><b>91.8%</b><small>Win rate</small></span>
-          <span class="pnl-stat"><b>56 W – 5 L</b><small>61 trades</small></span>
-          <span class="pnl-stat"><b>9 / 9</b><small>Days green</small></span>
-          <span class="pnl-badge">BACKTEST</span>
-          <button class="pnl-link" id="pnl-goto-mv3" type="button">Master v3 section ↓</button>
-        </div>
-      </div>
 
       <!-- ================= MODEL VIEWER ================= -->
       <div class="viewer" aria-label="Model viewer">
@@ -1650,7 +1645,7 @@
               <button class="mc-btn" type="button" data-motion="drift" aria-pressed="true">Drift</button>
               <button class="mc-btn" type="button" data-motion="glow" aria-pressed="true">Glow</button>
               <button class="mc-btn" type="button" data-motion="ease" aria-pressed="true">Ease motion</button>
-              <button class="mc-btn" type="button" data-motion="morph" aria-pressed="true">Auto-morph · 30s</button>
+              <button class="mc-btn" type="button" data-motion="morph" aria-pressed="false">Auto-morph · 30s</button>
             </div>
             <div class="mc-sub">Turning speed <span class="mc-speedval" id="mc-speed-val">1.0×</span></div>
             <input class="mc-slider" id="mc-speed" type="range" min="0" max="220" value="100" aria-label="Turning speed — how fast the field rotates and drifts" />
@@ -1721,7 +1716,7 @@
               <button class="mc-btn" type="button" data-show="links" aria-pressed="true">Links</button>
               <button class="mc-btn" type="button" data-show="labels" aria-pressed="true">Labels</button>
             </div>
-            <p class="mc-note"><b>Form, Natures, Axes and What Shows drive the Corpus stage</b> — picking one switches the stage to the Corpus and morphs the same particles into the new shape. Nothing here changes a number; it changes how the record is arranged. <b>Fourteen forms in all</b> — the full set the reference cycles through — and every Corpus model below carries its own Form / Natures switcher, so each space can sit in a different form at the same time. The Clock is a real clock — hands telling the actual ET time, its face switchable between Traditional and Roman numeral from the toggle in its field — and Calendar reads the dots against a month scale: the scale is the form's scaffold, the dots and their colours are the record itself. Every field also reshapes itself into a different form about every 30 seconds; <b>Auto-morph</b>, up in View — turning, switches that off. <b>Pillars</b> is Tonight's Board rebuilt in this same galaxy look — no solid skyscrapers: the Board's dots rise into the 11 game towers scattered across the plot in loose clusters the way the solid board's pillars sit, height set by the model's pick probability, each tower cut by the board's thin white Kalshi plane so the gap still reads, while the other six spaces stand as particle towers among them. The towers have bones now — dots settle onto stacked ring levels, six ribs run up each silhouette, and a flat plinth grounds every tower on its pad. <b>Hexstar and Starburst</b> are the impossible-geometry set: chunky triangular beam-frames locked through each other — six frames chasing in a ring around a star-shaped void, and a dense snowflake of beams radiating from one core — all blocky 3D, all still pure corpus dots.</p>
+            <p class="mc-note"><b>Form, Natures, Axes and What Shows drive the Corpus stage</b> — picking one switches the stage to the Corpus and morphs the same particles into the new shape. Nothing here changes a number; it changes how the record is arranged. <b>Fourteen forms in all</b> — the full set the reference cycles through — and every Corpus model below carries its own Form / Natures switcher, so each space can sit in a different form at the same time. The Clock is a real clock — hands telling the actual ET time, its face switchable between Traditional and Roman numeral from the toggle in its field — and Calendar reads the dots against a month scale: the scale is the form's scaffold, the dots and their colours are the record itself. Every field holds the form you pick — nothing reshapes itself on its own. <b>Auto-morph</b>, up in View — turning, is off unless you switch it on; turn it on and every field reshapes itself into a different form about every 30 seconds. <b>Pillars</b> is Tonight's Board rebuilt in this same galaxy look — no solid skyscrapers: the Board's dots rise into the 11 game towers scattered across the plot in loose clusters the way the solid board's pillars sit, height set by the model's pick probability, each tower cut by the board's thin white Kalshi plane so the gap still reads, while the other six spaces stand as particle towers among them. The towers have bones now — dots settle onto stacked ring levels, six ribs run up each silhouette, and a flat plinth grounds every tower on its pad. <b>Hexstar and Starburst</b> are the impossible-geometry set: chunky triangular beam-frames locked through each other — six frames chasing in a ring around a star-shaped void, and a dense snowflake of beams radiating from one core — all blocky 3D, all still pure corpus dots.</p>
           </div>
           <div class="mc-group">
             <div class="mc-glabel">View — camera &amp; dots</div>
@@ -2281,7 +2276,7 @@
             <button class="mc-btn" type="button" data-motion="drift" aria-pressed="true">Drift</button>
             <button class="mc-btn" type="button" data-motion="glow" aria-pressed="true">Glow</button>
             <button class="mc-btn" type="button" data-motion="ease" aria-pressed="true">Ease motion</button>
-            <button class="mc-btn" type="button" data-motion="morph" aria-pressed="true">Auto-morph · 30s</button>
+            <button class="mc-btn" type="button" data-motion="morph" aria-pressed="false">Auto-morph · 30s</button>
           </div>
           <div class="si-k">View — camera &amp; dots</div>
           <div class="mc-sub">Field of view <span class="si-slider-val" id="si-fov-val">100%</span></div>
@@ -2539,7 +2534,7 @@
       function setFeedNote(){
         var n = document.getElementById("feed-note");
         var stamp = document.getElementById("board-stamp");
-        var kf = document.getElementById("kalshi-fresh");
+        var kf = document.getElementById("kalshi-fresh") || { innerHTML: "" };
         if (priceState.mode === "live"){
           var when = fmtClock(priceState.time);
           n.className = "feed-note live";
@@ -2674,7 +2669,7 @@
           var b = document.getElementById("plugg-badge");
           b.className = "badge paper"; b.textContent = "LANE LIVE";
           document.getElementById("plugg-stamp").textContent = "Lane updated " + etDayTime(d.updated_at) + " · fetched " + etTime(new Date()) + ".";
-          document.getElementById("lane-fresh").innerHTML = 'lanes: <span class="ok">checked ' + etTime(new Date()) + '</span>';
+          var lfOk = document.getElementById("lane-fresh"); if (lfOk) lfOk.innerHTML = 'lanes: <span class="ok">checked ' + etTime(new Date()) + '</span>';
           /* the lane file drives the PLUGG cluster: its scored count
              becomes the cluster's record count (the Columns form and
              every readout follow), and its win rate sets the burn */
@@ -2695,7 +2690,7 @@
           var b = document.getElementById("plugg-badge");
           b.className = "badge stale"; b.textContent = "FETCH FAILED";
           document.getElementById("plugg-stamp").textContent = "Lane fetch failed — showing the last published numbers from Dec 2, 8:27 PM ET.";
-          document.getElementById("lane-fresh").innerHTML = 'lanes: <span class="bad">fetch failed — last good numbers shown</span>';
+          var lfBad = document.getElementById("lane-fresh"); if (lfBad) lfBad.innerHTML = 'lanes: <span class="bad">fetch failed — last good numbers shown</span>';
           if (typeof corpusFeed === "function")
             corpusFeed(3, 0.30, "Kalshi lane fetch failed — PLUGG runs on its published record", false);
         });
@@ -3002,7 +2997,7 @@
          view. New models are born with these values (makeModel reads
          them), and applyMcSettings pushes a change into every live
          model the moment a control moves. */
-      var MC_MOTION = { rotate:true, drift:true, glow:true, ease:true, morph:true, speed:1, driftAmt:1, glowAmt:1 };
+      var MC_MOTION = { rotate:true, drift:true, glow:true, ease:true, morph:false, speed:1, driftAmt:1, glowAmt:1 };
       var MC_VIEW = { fov:1, angle:0, dotSize:1, bright:1, sat:1, fibre:2, regions:false, body:true, bloom:true, sizeBy:"records", minRec:0, palette:"default" };
       var MC_PALETTES = {
         default: null, /* the spaces' own hues, straight from CORPUS_CLUSTERS */
@@ -6183,7 +6178,7 @@
       setInterval(function(){
         countdown--;
         if (countdown <= 0){ refreshAll(); }
-        document.getElementById("countdown").textContent = Math.max(0, countdown);
+        var cdEl = document.getElementById("countdown"); if (cdEl) cdEl.textContent = Math.max(0, countdown);
       }, 1000);
     </script>
     <script>
@@ -6226,7 +6221,7 @@
           stageFoot.innerHTML = "The oscilloscope at full frame — <b>drag its slider</b> to change channels; this line names what each channel shows.";
         } else if (type === "corpus"){
           stageHint.textContent = "Drag to look around · scroll or pinch to zoom · hover a cluster to light it up";
-          stageFoot.innerHTML = "The particle field at full frame — every dot is one record of its space. <b>Drag</b> to turn it, <b>scroll</b> to dive in; hovering lights the cluster under your hand, and the field reshapes itself into a new form about every 30 seconds. Each cluster's pulse, glow and pull are set by the desk's live feeds, refetched every 60 seconds.";
+          stageFoot.innerHTML = "The particle field at full frame — every dot is one record of its space. <b>Drag</b> to turn it, <b>scroll</b> to dive in; hovering lights the cluster under your hand, and the field holds the form you picked — it reshapes itself only if you switch Auto-morph on. Each cluster's pulse, glow and pull are set by the desk's live feeds, refetched every 60 seconds.";
         } else {
           stageHint.textContent = "Drag to look around · scroll or pinch to zoom · tap for a burst";
           stageFoot.textContent = "The same live model at full frame — drag to look around it, scroll or pinch to zoom, tap anywhere for a burst.";
