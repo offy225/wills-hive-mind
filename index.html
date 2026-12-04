@@ -1101,7 +1101,9 @@
         position:fixed; inset:0; z-index:9999; background:#000; color:#fff;
         display:flex; align-items:center; justify-content:center; padding:24px;
         font-family:var(--mono);
+        transition:opacity .55s ease;
       }
+      #login-gate.leaving{ opacity:0; pointer-events:none; }
       #login-gate[hidden]{ display:none !important; }
       .gate-terminal{ width:100%; max-width:560px; }
       .gate-title{
@@ -1129,6 +1131,137 @@
       .gate-msg:empty{ visibility:hidden; }
       .gate-msg.denied{ font-weight:700; }
       .gate-hint{ margin-top:6px; font-size:11px; letter-spacing:.06em; color:#737373; }
+
+      /* ---------- welcome moment: after a correct password ----------
+         The terminal steps aside and Will gets greeted before the
+         desk fades in: eyebrow first, then the name rises letter by
+         letter, a green rule sweeps under it, then the sub-line. */
+      .gate-welcome{ text-align:center; max-width:680px; padding:24px 12px; }
+      .gate-welcome[hidden]{ display:none !important; }
+      .gw-eyebrow{
+        font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.3em;
+        color:#22c55e; text-transform:uppercase; opacity:0;
+      }
+      .gate-welcome.show .gw-eyebrow{ animation:gw-fade .5s ease both; }
+      .gw-title{
+        margin:18px 0 0; font-family:var(--sans); font-size:clamp(46px, 10vw, 78px);
+        font-weight:800; letter-spacing:-.03em; line-height:1.02; color:#fff;
+      }
+      .gw-ch{ display:inline-block; opacity:0; transform:translateY(24px); }
+      .gw-ch.gw-green{ color:#22c55e; }
+      .gate-welcome.show .gw-ch{
+        animation:gw-rise .55s cubic-bezier(.22,.8,.3,1) both;
+        animation-delay:calc(.15s + var(--i) * .045s);
+      }
+      .gw-rule{ height:3px; margin:24px auto 0; max-width:340px; display:flex; }
+      .gw-rule i{
+        flex:1; display:block; transform:scaleX(0); transform-origin:left center;
+      }
+      .gate-welcome.show .gw-rule i{
+        animation:gw-sweep .7s cubic-bezier(.22,.8,.3,1) both;
+        animation-delay:calc(.6s + var(--i) * .07s);
+      }
+      .gw-sub{
+        margin:20px 0 0; font-family:var(--mono); font-size:12.5px; font-weight:600;
+        letter-spacing:.22em; color:#a3a3a3; text-transform:uppercase; opacity:0;
+      }
+      .gate-welcome.show .gw-sub{ animation:gw-fade .6s .95s ease both; }
+      .gw-dots{ margin-top:16px; display:flex; justify-content:center; gap:7px; opacity:0; }
+      .gate-welcome.show .gw-dots{ animation:gw-fade .5s 1.15s ease both; }
+      .gw-dots i{
+        width:6px; height:6px; border-radius:50%; background:#22c55e; display:block;
+      }
+      .gate-welcome.show .gw-dots i{
+        animation:gw-dot 1s ease-in-out infinite;
+        animation-delay:calc(1.15s + var(--i) * .16s);
+      }
+      @keyframes gw-rise{
+        from{ opacity:0; transform:translateY(24px); }
+        to{ opacity:1; transform:none; }
+      }
+      @keyframes gw-fade{ from{ opacity:0; } to{ opacity:1; } }
+      @keyframes gw-sweep{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+      @keyframes gw-dot{ 0%,100%{ opacity:.25; } 50%{ opacity:1; } }
+      @media (prefers-reduced-motion: reduce){
+        #login-gate{ transition:none !important; }
+        .gate-welcome.show .gw-eyebrow, .gate-welcome.show .gw-sub,
+        .gate-welcome.show .gw-dots{ opacity:1 !important; }
+        .gate-welcome.show .gw-ch{ opacity:1 !important; transform:none !important; }
+        .gate-welcome.show .gw-rule i{ transform:scaleX(1) !important; }
+      }
+
+      /* ---------- Master v3 — the futures bot section ---------- */
+      .mv3-modebar{ align-items:center; }
+      .mv3-modenote{ font-family:var(--mono); font-size:11.5px; color:var(--ink-faint); margin-left:4px; }
+      .mv3-hero{ margin-bottom:14px; }
+      .mv3-hero-top{ display:grid; grid-template-columns:minmax(230px, .9fr) 2fr; gap:14px 26px; align-items:start; }
+      .mv3-netwrap .k{ font-family:var(--mono); font-size:10.5px; letter-spacing:.07em; color:var(--ink-faint); text-transform:uppercase; }
+      .mv3-net{ font-family:var(--mono); font-size:clamp(34px, 5.2vw, 46px); font-weight:700; line-height:1.05; margin-top:2px; }
+      .mv3-netsub{ font-size:12.5px; color:var(--ink-dim); margin-top:7px; line-height:1.55; }
+      .mv3-netsub b{ color:var(--ink); }
+      .mv3-stats{ grid-template-columns:repeat(auto-fit, minmax(118px, 1fr)); margin:0; }
+      .mv3-charts{ display:grid; grid-template-columns:1.9fr 1fr; gap:14px; margin-top:14px; }
+      .mv3-charts[hidden]{ display:none; }
+      .mv3-row2{ grid-template-columns:1fr 1fr; }
+      .mv3-chartpanel h3, .mv3-logpanel h3{ margin:0 0 2px; font-size:15.5px; font-weight:700; letter-spacing:.03em; color:#fafafa; }
+      .mv3-chartpanel .sub, .mv3-logpanel .sub{ font-size:12.5px; color:var(--ink-dim); margin:0 0 10px; }
+      .mv3-svg{ width:100%; height:auto; display:block; }
+      .mv3-svg text{ font-family:var(--mono); }
+      .mv3-ax{ fill:var(--ink-faint); font-size:10px; }
+      .mv3-end{ fill:var(--green); font-size:13px; font-weight:700; }
+      .mv3-grid{ stroke:var(--line); stroke-width:1; }
+      .mv3-zero{ stroke:var(--line2); stroke-width:1; stroke-dasharray:4 4; }
+      .mv3-line{ fill:none; stroke:var(--green); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+      .mv3-area{ fill:var(--green); opacity:.09; stroke:none; }
+      .mv3-dot{ fill:var(--green); }
+      .mv3-bar{ fill:var(--green); }
+      .mv3-leg{ margin-top:13px; }
+      .mv3-leg:first-of-type{ margin-top:4px; }
+      .mv3-leghead{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+      .mv3-legname{ font-weight:700; font-size:14px; }
+      .mv3-legnet{ font-family:var(--mono); font-weight:700; font-size:15px; }
+      .mv3-legtrack{ height:9px; border-radius:3px; background:var(--panel2); border:1px solid var(--line); margin-top:5px; overflow:hidden; }
+      .mv3-legtrack i{ display:block; height:100%; background:var(--green); border-radius:2px; }
+      .mv3-legmeta{ font-family:var(--mono); font-size:11.5px; color:var(--ink-dim); margin-top:4px; }
+      .mv3-mcstats{ grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); }
+      .mv3-logpanel{ margin-top:14px; }
+      .mv3-scroll{ max-height:452px; overflow-y:auto; border:1px solid var(--line); border-radius:6px; background:var(--panel2); }
+      .mv3-table{ width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px; }
+      .mv3-table th{
+        text-align:left; color:var(--ink-faint); font-weight:500; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+        padding:8px 10px; border-bottom:1px solid var(--line2); background:var(--panel2);
+        position:sticky; top:0; z-index:1;
+      }
+      .mv3-table td{ padding:5px 10px; border-bottom:1px solid var(--line); color:var(--ink-dim); white-space:nowrap; }
+      .mv3-table td:first-child{ color:var(--ink-faint); }
+      .mv3-table .mv3-pnl, .mv3-table th.mv3-pnl{ text-align:right; font-weight:700; }
+      .mv3-table td.mv3-pnl.pos{ color:var(--green); }
+      .mv3-table td.mv3-pnl.neg{ color:var(--red); }
+      .mv3-table .c-s{ display:none; }
+      .mv3-table.mode-size1 .c-s{ display:table-cell; }
+      .mv3-table.mode-size1 .c-a{ display:none; }
+      .mv3-table.mode-size1 .mv3-qty{ display:none; }
+      .mv3-side{ font-size:10px; font-weight:700; letter-spacing:.06em; padding:2px 6px; border-radius:3px; border:1px solid var(--line2); }
+      .mv3-side.long{ color:var(--green-soft); }
+      .mv3-side.short{ color:var(--cyan); }
+      /* ---------- trade log — full width ---------- */
+      .mv3-logrow{ margin-top:14px; }
+      .mv3-logrow .mv3-logpanel{ margin-top:0; }
+      @media (max-width: 1000px){
+        .mv3-charts, .mv3-row2{ grid-template-columns:1fr; }
+        .mv3-hero-top{ grid-template-columns:1fr; }
+      }
+      @media (max-width: 760px){
+        .mv3-table .mv3-px{ display:none; }
+      }
+      @media (max-width: 520px){
+        .mv3-table .mv3-time{ display:none; }
+        .mv3-table td, .mv3-table th{ padding-left:7px; padding-right:7px; }
+      }
+      html.day .mv3-chartpanel h3, html.day .mv3-logpanel h3{ color:#0a0a0b; }
+      html.day .mv3-legtrack{ background:#ececf0; }
+      html.day .mv3-scroll{ background:#fafafa; }
+      html.day .mv3-table th{ background:#fafafa; }
       .gate-terminal.shake{ animation:gate-shake .32s ease; }
       @keyframes gate-shake{
         0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-7px); }
@@ -1136,6 +1269,114 @@
       }
       @media (prefers-reduced-motion: reduce){
         .gate-terminal.shake{ animation:none !important; }
+      }
+
+      /* ============================================================
+         RESTORED ORIGINAL LOOK — the desk as it was first built:
+         rounded panels with depth, the faint grid over the page,
+         gradient masthead, glowing section markers, and the Hive
+         green carried through the chrome. The flat sharp-corner
+         pass is retired; every Corpus control, form, palette and
+         customization above stays exactly as it was.
+         ============================================================ */
+      body::before{
+        display:block;
+        background:
+          repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 56px),
+          repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 56px);
+      }
+      .topbar, .panel, .tile, .crew-card, .idea, .spiral-box, .viewer, .tabs,
+      .model-box, .chip, .badge, .sort-btn, .tab-btn, .stage-close, .expand-btn,
+      .v-zoom button, .vi-open button, .lane-row, .bar-strip, .feed-note,
+      .model-out, .vi-out, .pill, .board-summary, .theme-btn, .pnl-strip{
+        border-radius:10px !important;
+      }
+      .topbar{
+        background:linear-gradient(180deg, #101613 0%, #050505 100%);
+        border:1px solid var(--line2); border-top:2px solid #22c55e;
+        box-shadow:0 14px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.04);
+        padding:14px 18px 12px;
+      }
+      .panel, .tile, .crew-card, .idea, .spiral-box{
+        background:linear-gradient(180deg, rgba(255,255,255,.028), rgba(255,255,255,0) 44%), #0a0c0a;
+        box-shadow:0 10px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05);
+      }
+      .viewer{
+        background:#050605;
+        box-shadow:0 18px 44px rgba(0,0,0,.6), 0 0 44px rgba(34,197,94,.05);
+      }
+      .tabs{
+        background:rgba(0,0,0,.88); backdrop-filter:blur(8px);
+        box-shadow:0 10px 28px rgba(0,0,0,.55);
+        padding:8px; gap:8px;
+      }
+      .tab-btn{ border-radius:7px !important; }
+      .tab-btn[aria-selected="true"]{ background:#fafafa; color:#000; border-color:#fafafa; }
+      .sec-head{ position:relative; }
+      .sec-head::after{
+        display:block; content:""; position:absolute; left:0; bottom:-1px; width:120px; height:1px;
+        background:linear-gradient(90deg, #22c55e, rgba(34,197,94,0));
+      }
+      .sec-idx{
+        background:linear-gradient(180deg, #4ade80, #22c55e); color:#052e16;
+        padding:3px 7px; border-radius:3px !important; font-weight:700;
+        box-shadow:0 0 14px rgba(34,197,94,.35);
+      }
+      .sec-head h2{ font-size:19px; letter-spacing:.06em; text-transform:uppercase; }
+      .chip{ border-radius:4px !important; }
+      .model-box{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.02), inset 0 0 34px rgba(0,0,0,.55), 0 0 30px -8px var(--mc, rgba(255,255,255,0)); }
+      .sort-btn[aria-pressed="true"]{ background:#fafafa; color:#000; border-color:#fafafa; }
+      .mc-btn{ border-radius:4px !important; }
+      .mc-btn[aria-pressed="true"]{ background:#fafafa; color:#000; border-color:#fafafa; }
+      .expand-btn{ border-radius:5px !important; }
+      html.day .topbar{ background:linear-gradient(180deg, #ffffff 0%, #f4f7f4 100%); border-top:2px solid #16a34a; }
+      html.day .panel, html.day .tile, html.day .crew-card, html.day .idea, html.day .spiral-box{ background:#ffffff; }
+      html.day .viewer{ background:#ffffff; box-shadow:0 18px 44px rgba(0,0,0,.12); }
+      html.day .sec-idx{ background:linear-gradient(180deg, #22c55e, #16a34a); color:#ffffff; }
+      html.day body::before{
+        background:
+          repeating-linear-gradient(0deg, rgba(0,0,0,.04) 0 1px, transparent 1px 56px),
+          repeating-linear-gradient(90deg, rgba(0,0,0,.04) 0 1px, transparent 1px 56px);
+      }
+
+      /* ---------- P&L strip — the big number at the top ---------- */
+      .pnl-strip{
+        margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 30px;
+        border:1px solid rgba(34,197,94,.45); border-top:2px solid #22c55e;
+        background:linear-gradient(180deg, rgba(34,197,94,.10), rgba(34,197,94,.02) 55%), #060806;
+        padding:14px 18px 13px;
+        box-shadow:0 14px 34px rgba(0,0,0,.5), 0 0 34px rgba(34,197,94,.08);
+      }
+      .pnl-main{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; min-width:min(430px, 100%); }
+      .pnl-k{
+        font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.12em;
+        color:var(--ink-dim); text-transform:uppercase; width:100%;
+      }
+      .pnl-v{
+        font-family:var(--mono); font-size:clamp(38px, 5.4vw, 54px); font-weight:700; line-height:1.02;
+        color:#4ade80; text-shadow:0 0 26px rgba(74,222,128,.35);
+      }
+      .pnl-sub{ font-size:12.5px; color:var(--ink-dim); }
+      .pnl-sub b{ color:#4ade80; }
+      .pnl-stats{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 22px; margin-left:auto; }
+      .pnl-stat{ display:flex; flex-direction:column; }
+      .pnl-stat b{ font-family:var(--mono); font-size:17px; font-weight:700; color:var(--ink); line-height:1.15; }
+      .pnl-stat small{ font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; color:var(--ink-faint); text-transform:uppercase; }
+      .pnl-badge{
+        font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.1em;
+        border:1px solid var(--line2); color:var(--ink-dim); padding:5px 9px; border-radius:3px;
+      }
+      .pnl-link{
+        appearance:none; cursor:pointer; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.06em;
+        background:#22c55e; color:#052e16; border:1px solid #22c55e; border-radius:6px;
+        padding:9px 13px; min-height:38px;
+      }
+      .pnl-link:hover{ background:#4ade80; border-color:#4ade80; }
+      html.day .pnl-strip{ background:linear-gradient(180deg, rgba(34,197,94,.12), rgba(34,197,94,.03) 55%), #ffffff; }
+      html.day .pnl-v{ color:#16a34a; text-shadow:none; }
+      @media (max-width: 640px){
+        .pnl-stats{ margin-left:0; }
+        .pnl-main{ min-width:0; }
       }
     </style>
   </head>
@@ -1145,7 +1386,7 @@
       <div class="gate-terminal" id="gate-terminal">
         <h1 class="gate-title">hive mind</h1>
         <div class="gate-rule" aria-hidden="true"></div>
-        <p class="gate-line">terminal — <b>authentication required</b><br />this terminal is locked. identify yourself to enter.</p>
+        <p class="gate-line"><b>terminal authentication required</b> — hive mind</p>
         <form id="gate-form" autocomplete="off">
           <div class="gate-promptrow">
             <span class="gate-arrow" aria-hidden="true">&gt;</span>
@@ -1155,6 +1396,13 @@
           <div class="gate-msg" id="gate-msg" aria-live="polite"></div>
           <p class="gate-hint">type the password, then press ENTER ↵</p>
         </form>
+      </div>
+      <div class="gate-welcome" id="gate-welcome" hidden>
+        <div class="gw-eyebrow">Access granted</div>
+        <h2 class="gw-title" aria-label="Welcome, Will"><span class="gw-ch" style="--i:0" aria-hidden="true">W</span><span class="gw-ch" style="--i:1" aria-hidden="true">e</span><span class="gw-ch" style="--i:2" aria-hidden="true">l</span><span class="gw-ch" style="--i:3" aria-hidden="true">c</span><span class="gw-ch" style="--i:4" aria-hidden="true">o</span><span class="gw-ch" style="--i:5" aria-hidden="true">m</span><span class="gw-ch" style="--i:6" aria-hidden="true">e</span><span class="gw-ch" style="--i:7" aria-hidden="true">,</span><span class="gw-ch" style="--i:8" aria-hidden="true">&nbsp;</span><span class="gw-ch gw-green" style="--i:9" aria-hidden="true">W</span><span class="gw-ch gw-green" style="--i:10" aria-hidden="true">i</span><span class="gw-ch gw-green" style="--i:11" aria-hidden="true">l</span><span class="gw-ch gw-green" style="--i:12" aria-hidden="true">l</span></h2>
+        <div class="gw-rule" aria-hidden="true"><i style="--i:0; background:#14532d"></i><i style="--i:1; background:#166534"></i><i style="--i:2; background:#15803d"></i><i style="--i:3; background:#16a34a"></i><i style="--i:4; background:#22c55e"></i><i style="--i:5; background:#4ade80"></i><i style="--i:6; background:#86efac"></i></div>
+        <p class="gw-sub">Your desk is ready</p>
+        <div class="gw-dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></div>
       </div>
     </div>
     <script>
@@ -1172,6 +1420,7 @@
         var input = document.getElementById("gate-input");
         var msg = document.getElementById("gate-msg");
         var term = document.getElementById("gate-terminal");
+        var welcome = document.getElementById("gate-welcome");
         var busy = false;
         var unlockSound = null;
         /* iOS Safari only lets audio start inside a real user gesture.
@@ -1226,6 +1475,25 @@
           if (gate.parentNode) gate.parentNode.removeChild(gate);
           window.scrollTo(0, 0);
         }
+        /* Correct password: the terminal steps aside, the welcome
+           plays (letters rise, green rule sweeps, dots pulse), the
+           gate holds on it, then fades out into the desk. Reduced
+           motion gets the same greeting, just shorter and still. */
+        function showWelcome(){
+          term.hidden = true;
+          if (welcome){
+            welcome.hidden = false;
+            welcome.classList.remove("show");
+            void welcome.offsetWidth;
+            welcome.classList.add("show");
+          }
+          var reduced = false;
+          try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
+          setTimeout(function(){
+            gate.classList.add("leaving");
+            setTimeout(unlock, reduced ? 60 : 560);
+          }, reduced ? 900 : 2100);
+        }
         form.addEventListener("submit", function(ev){
           ev.preventDefault();
           if (busy) return;
@@ -1247,7 +1515,7 @@
                 var p = unlockSound.play();
                 if (p && p.catch) p.catch(function(){});
               } catch(e){}
-              setTimeout(unlock, 650);
+              setTimeout(showWelcome, 650);
             } else {
               deny();
             }
@@ -1280,6 +1548,24 @@
           <span>Scoreboard lanes refetch every 60s · next check in <span id="countdown">60</span>s</span>
           <span id="lane-fresh">lanes: not checked yet</span>
           <span id="kalshi-fresh">kalshi: not checked yet</span>
+        </div>
+      </div>
+
+
+      <!-- ================= P&L — TOP OF THE DESK ================= -->
+      <div class="pnl-strip" aria-label="Master v3 profit and loss, backtest">
+        <div class="pnl-main">
+          <span class="pnl-k">Master v3 · Net P&amp;L</span>
+          <span class="pnl-v">+$1,253.60</span>
+          <span class="pnl-sub">as run · <b>+$665.80</b> at size 1 · Nov 23 – Dec 3, 2026</span>
+        </div>
+        <div class="pnl-stats">
+          <span class="pnl-stat"><b>7.918</b><small>Profit factor</small></span>
+          <span class="pnl-stat"><b>91.8%</b><small>Win rate</small></span>
+          <span class="pnl-stat"><b>56 W – 5 L</b><small>61 trades</small></span>
+          <span class="pnl-stat"><b>9 / 9</b><small>Days green</small></span>
+          <span class="pnl-badge">BACKTEST</span>
+          <button class="pnl-link" id="pnl-goto-mv3" type="button">Master v3 section ↓</button>
         </div>
       </div>
 
@@ -1331,10 +1617,10 @@
           <button class="v-reopen-right" id="v-reopen-right" type="button" aria-label="Show the inspector sidebar">⟨ CONTROLS</button>
           <div class="v-fieldbar" id="v-fieldbar">
             <button type="button" id="vf-prev" aria-label="Previous form">‹</button>
-            <span class="vf-form" id="vf-form">Brain</span>
+            <span class="vf-form" id="vf-form">Clock</span>
             <button type="button" id="vf-next" aria-label="Next form">›</button>
             <button type="button" id="vf-nature" class="vf-nat">Nature · Pulse</button>
-            <button type="button" id="vf-clock" class="vf-nat" hidden aria-label="Switch the clock face between Traditional and Roman numeral">Clock · Traditional</button>
+            <button type="button" id="vf-clock" class="vf-nat" aria-label="Switch the clock face between Traditional and Roman numeral">Clock · Traditional</button>
           </div>
           <div class="v-overlay v-zoom">
             <button type="button" id="vz-out" aria-label="Zoom out">−</button>
@@ -1377,11 +1663,11 @@
           <div class="mc-group">
             <div class="mc-glabel">Explore — shape</div>
             <div class="mc-btnrow" id="mc-forms">
-              <button class="mc-btn" type="button" data-form="brain" aria-pressed="true">Brain</button>
+              <button class="mc-btn" type="button" data-form="brain" aria-pressed="false">Brain</button>
               <button class="mc-btn" type="button" data-form="wheel" aria-pressed="false">Wheel</button>
               <button class="mc-btn" type="button" data-form="spheres" aria-pressed="false">Spheres</button>
               <button class="mc-btn" type="button" data-form="chord" aria-pressed="false">Chord</button>
-              <button class="mc-btn" type="button" data-form="clock" aria-pressed="false">Clock</button>
+              <button class="mc-btn" type="button" data-form="clock" aria-pressed="true">Clock</button>
               <button class="mc-btn" type="button" data-form="calendar" aria-pressed="false">Calendar</button>
               <button class="mc-btn" type="button" data-form="columns" aria-pressed="false">Columns</button>
               <button class="mc-btn" type="button" data-form="pillars" aria-pressed="false">Pillars</button>
@@ -1489,9 +1775,10 @@
       <!-- ================= TABS ================= -->
       <nav class="tabs" role="tablist" aria-label="Dashboard sections">
         <button class="tab-btn" role="tab" id="tab-board" data-tab="board" aria-selected="true" aria-controls="panel-board"><span class="tn">01</span>Board</button>
-        <button class="tab-btn" role="tab" id="tab-progress" data-tab="progress" aria-selected="false" aria-controls="panel-progress" tabindex="-1"><span class="tn">02</span>Trading Progress</button>
-        <button class="tab-btn" role="tab" id="tab-crew" data-tab="crew" aria-selected="false" aria-controls="panel-crew" tabindex="-1"><span class="tn">03</span>The Crew</button>
-        <button class="tab-btn" role="tab" id="tab-ideas" data-tab="ideas" aria-selected="false" aria-controls="panel-ideas" tabindex="-1"><span class="tn">04</span>Ideas Board</button>
+        <button class="tab-btn" role="tab" id="tab-master" data-tab="master" aria-selected="false" aria-controls="panel-master" tabindex="-1"><span class="tn">02</span>Master v3</button>
+        <button class="tab-btn" role="tab" id="tab-progress" data-tab="progress" aria-selected="false" aria-controls="panel-progress" tabindex="-1"><span class="tn">03</span>Trading Progress</button>
+        <button class="tab-btn" role="tab" id="tab-crew" data-tab="crew" aria-selected="false" aria-controls="panel-crew" tabindex="-1"><span class="tn">04</span>The Crew</button>
+        <button class="tab-btn" role="tab" id="tab-ideas" data-tab="ideas" aria-selected="false" aria-controls="panel-ideas" tabindex="-1"><span class="tn">05</span>Ideas Board</button>
       </nav>
 
       <!-- ================= TONIGHT'S BOARD ================= -->
@@ -1531,11 +1818,91 @@
 
       </div>
 
+      <!-- ================= MASTER V3 — THE FUTURES BOT ================= -->
+      <div role="tabpanel" id="panel-master" aria-labelledby="tab-master" hidden>
+      <section>
+        <div class="sec-head">
+          <span class="sec-idx">02</span>
+          <h2>Master v3 — The Futures Bot</h2>
+          <span class="badge bt">BACKTEST</span>
+          <span class="stamp">TradingView Strategy Tester · “BACKTEST ONLY — Master v3 — Reclaim Unblocked” · MNQ1! · 1-min · Nov 23 – Dec 3, 2026</span>
+        </div>
+        <p class="sec-note">The new MNQ bot — not the old eval strategy. One Pine script, three legs doing the firing (Parabola, PDH Reject, PDL Reclaim), one shared day-stop, multi-fire off. This is its full strategy-tester record, rebuilt like a tester report and then some: the headline numbers, the equity curve as it filled in trade by trade, a bar for every day and every leg, and every one of the 61 trades in the log.</p>
+        <div class="board-tools mv3-modebar">
+          <span class="bt-label">Show results</span>
+          <button class="sort-btn" type="button" id="mv3-btn-asrun" aria-pressed="true">As run · auto-scale</button>
+          <button class="sort-btn" type="button" id="mv3-btn-size1" aria-pressed="false">Size 1 only</button>
+          <span class="mv3-modenote" id="mv3-modenote">Exactly as the TradingView tester printed it — auto-scale sizing and all.</span>
+        </div>
+        <div class="panel mv3-hero">
+          <div data-mv3block="asrun"><div class="mv3-hero-top"><div class="mv3-netwrap"><div class="k">Net P&amp;L</div><div class="mv3-net pos">+$1,253.60</div><div class="mv3-netsub">61 trades · Nov 23 – Dec 3 · <b>all 9 days green</b><br>First loss was trade #13 — 12 wins banked first · longest win streak 18</div></div><div class="stats mv3-stats"><div class="stat"><div class="k">Profit factor</div><div class="v">7.918</div></div><div class="stat"><div class="k">Win rate</div><div class="v">91.8%</div></div><div class="stat"><div class="k">Record</div><div class="v">56 W – 5 L</div></div><div class="stat"><div class="k">Trades</div><div class="v">61</div></div><div class="stat"><div class="k">Max drawdown</div><div class="v">-$60.40</div></div><div class="stat"><div class="k">Largest win</div><div class="v">+$130.30</div></div><div class="stat"><div class="k">Largest loss</div><div class="v">-$60.40</div></div><div class="stat"><div class="k">Avg win</div><div class="v">+$25.62</div></div><div class="stat"><div class="k">Avg loss</div><div class="v">-$36.24</div></div><div class="stat"><div class="k">Gross won</div><div class="v">+$1,434.80</div></div><div class="stat"><div class="k">Gross lost</div><div class="v">-$181.20</div></div></div></div></div>
+          <div data-mv3block="size1" hidden><div class="mv3-hero-top"><div class="mv3-netwrap"><div class="k">Net P&amp;L</div><div class="mv3-net pos">+$665.80</div><div class="mv3-netsub">61 trades · Nov 23 – Dec 3 · <b>all 9 days green</b><br>First loss was trade #13 — 12 wins banked first · longest win streak 18</div></div><div class="stats mv3-stats"><div class="stat"><div class="k">Profit factor</div><div class="v">5.409</div></div><div class="stat"><div class="k">Win rate</div><div class="v">91.8%</div></div><div class="stat"><div class="k">Record</div><div class="v">56 W – 5 L</div></div><div class="stat"><div class="k">Trades</div><div class="v">61</div></div><div class="stat"><div class="k">Max drawdown</div><div class="v">-$30.20</div></div><div class="stat"><div class="k">Largest win</div><div class="v">+$130.30</div></div><div class="stat"><div class="k">Largest loss</div><div class="v">-$30.20</div></div><div class="stat"><div class="k">Avg win</div><div class="v">+$14.59</div></div><div class="stat"><div class="k">Avg loss</div><div class="v">-$30.20</div></div><div class="stat"><div class="k">Gross won</div><div class="v">+$816.80</div></div><div class="stat"><div class="k">Gross lost</div><div class="v">-$151.00</div></div></div></div></div>
+        </div>
+        <div class="mv3-charts" data-mv3block="asrun">
+          <div class="panel mv3-chartpanel">
+            <h3>Equity curve — cumulative net P&amp;L</h3>
+            <p class="sub">Trade by trade, the way the tester fills it in. The curve barely dips — the entire max drawdown is one trade, −$60.40.</p>
+            <svg class="mv3-svg" viewBox="0 0 720 252" role="img" aria-label="Equity curve, cumulative net P&amp;L by trade, ending at +$1,253.60"><line x1="46" y1="228.0" x2="646" y2="228.0" class="mv3-grid"/><text x="40" y="231.0" class="mv3-ax" text-anchor="end">$0</text><line x1="46" y1="192.3" x2="646" y2="192.3" class="mv3-grid"/><text x="40" y="195.3" class="mv3-ax" text-anchor="end">$250</text><line x1="46" y1="156.7" x2="646" y2="156.7" class="mv3-grid"/><text x="40" y="159.7" class="mv3-ax" text-anchor="end">$500</text><line x1="46" y1="121.0" x2="646" y2="121.0" class="mv3-grid"/><text x="40" y="124.0" class="mv3-ax" text-anchor="end">$750</text><line x1="46" y1="85.3" x2="646" y2="85.3" class="mv3-grid"/><text x="40" y="88.3" class="mv3-ax" text-anchor="end">$1,000</text><line x1="46" y1="49.7" x2="646" y2="49.7" class="mv3-grid"/><text x="40" y="52.7" class="mv3-ax" text-anchor="end">$1,250</text><line x1="46" y1="14.0" x2="646" y2="14.0" class="mv3-grid"/><text x="40" y="17.0" class="mv3-ax" text-anchor="end">$1,500</text><line x1="46" y1="228.0" x2="646" y2="228.0" class="mv3-zero"/><polygon class="mv3-area" points="46,228.0 46.0,228.0 55.8,225.1 65.7,222.1 75.5,219.2 85.3,217.7 95.2,216.2 105.0,214.8 114.9,213.3 124.7,210.4 134.5,208.9 144.4,207.4 154.2,206.0 164.0,203.0 173.9,211.6 183.7,208.7 193.5,205.8 203.4,202.8 213.2,207.1 223.0,188.5 232.9,169.9 242.7,167.0 252.6,164.1 262.4,162.6 272.2,161.1 282.1,155.3 291.9,149.4 301.7,146.4 311.6,143.5 321.4,140.6 331.2,137.6 341.1,134.7 350.9,130.3 360.8,125.9 370.6,124.4 380.4,122.9 390.3,121.5 400.1,125.8 409.9,121.4 419.8,112.5 429.6,103.7 439.4,99.3 449.3,90.5 459.1,94.8 469.0,93.3 478.8,91.9 488.6,90.4 498.5,94.7 508.3,90.3 518.1,88.8 528.0,87.4 537.8,85.9 547.6,84.4 557.5,83.0 567.3,74.1 577.1,69.7 587.0,60.9 596.8,56.5 606.7,55.0 616.5,53.6 626.3,52.1 636.2,50.6 646.0,49.2 646.0,228.0"/><polyline class="mv3-line" points="46.0,228.0 55.8,225.1 65.7,222.1 75.5,219.2 85.3,217.7 95.2,216.2 105.0,214.8 114.9,213.3 124.7,210.4 134.5,208.9 144.4,207.4 154.2,206.0 164.0,203.0 173.9,211.6 183.7,208.7 193.5,205.8 203.4,202.8 213.2,207.1 223.0,188.5 232.9,169.9 242.7,167.0 252.6,164.1 262.4,162.6 272.2,161.1 282.1,155.3 291.9,149.4 301.7,146.4 311.6,143.5 321.4,140.6 331.2,137.6 341.1,134.7 350.9,130.3 360.8,125.9 370.6,124.4 380.4,122.9 390.3,121.5 400.1,125.8 409.9,121.4 419.8,112.5 429.6,103.7 439.4,99.3 449.3,90.5 459.1,94.8 469.0,93.3 478.8,91.9 488.6,90.4 498.5,94.7 508.3,90.3 518.1,88.8 528.0,87.4 537.8,85.9 547.6,84.4 557.5,83.0 567.3,74.1 577.1,69.7 587.0,60.9 596.8,56.5 606.7,55.0 616.5,53.6 626.3,52.1 636.2,50.6 646.0,49.2"/><text x="46.0" y="246" class="mv3-ax">Nov 23</text><text x="114.9" y="246" class="mv3-ax">Nov 24</text><text x="154.2" y="246" class="mv3-ax">Nov 25</text><text x="232.9" y="246" class="mv3-ax">Nov 26</text><text x="272.2" y="246" class="mv3-ax">Nov 27</text><text x="331.2" y="246" class="mv3-ax">Nov 30</text><text x="400.1" y="246" class="mv3-ax">Dec 1</text><text x="498.5" y="246" class="mv3-ax">Dec 2</text><text x="557.5" y="246" class="mv3-ax">Dec 3</text><circle cx="646.0" cy="49.2" r="3.5" class="mv3-dot"/><text x="655.0" y="53.2" class="mv3-end">+$1,253.60</text></svg>
+          </div>
+          <div class="panel mv3-chartpanel">
+            <h3>Net P&amp;L by day</h3>
+            <p class="sub">Nine trading days, nine green bars. Best day Nov 25, +$252.40.</p>
+            <svg class="mv3-svg" viewBox="0 0 360 252" role="img" aria-label="Net P&amp;L by day, 9 trading days, every day green, best day +$252.40"><line x1="8" y1="228" x2="352" y2="228" class="mv3-zero"/><rect x="16.0" y="145.6" width="22.2" height="82.4" rx="2" class="mv3-bar"/><text x="27.1" y="139.6" class="mv3-ax" text-anchor="middle">+103</text><text x="27.1" y="246" class="mv3-ax" text-anchor="middle">11/23</text><rect x="54.2" y="186.8" width="22.2" height="41.2" rx="2" class="mv3-bar"/><text x="65.3" y="180.8" class="mv3-ax" text-anchor="middle">+52</text><text x="65.3" y="246" class="mv3-ax" text-anchor="middle">11/24</text><rect x="92.5" y="26.0" width="22.2" height="202.0" rx="2" class="mv3-bar"/><text x="103.6" y="20.0" class="mv3-ax" text-anchor="middle">+252</text><text x="103.6" y="246" class="mv3-ax" text-anchor="middle">11/25</text><rect x="130.7" y="178.5" width="22.2" height="49.5" rx="2" class="mv3-bar"/><text x="141.8" y="172.5" class="mv3-ax" text-anchor="middle">+62</text><text x="141.8" y="246" class="mv3-ax" text-anchor="middle">11/26</text><rect x="168.9" y="96.1" width="22.2" height="131.9" rx="2" class="mv3-bar"/><text x="180.0" y="90.1" class="mv3-ax" text-anchor="middle">+165</text><text x="180.0" y="246" class="mv3-ax" text-anchor="middle">11/27</text><rect x="207.1" y="161.5" width="22.2" height="66.5" rx="2" class="mv3-bar"/><text x="218.2" y="155.5" class="mv3-ax" text-anchor="middle">+83</text><text x="218.2" y="246" class="mv3-ax" text-anchor="middle">11/30</text><rect x="245.4" y="53.8" width="22.2" height="174.2" rx="2" class="mv3-bar"/><text x="256.4" y="47.8" class="mv3-ax" text-anchor="middle">+218</text><text x="256.4" y="246" class="mv3-ax" text-anchor="middle">12/1</text><rect x="283.6" y="162.1" width="22.2" height="65.9" rx="2" class="mv3-bar"/><text x="294.7" y="156.1" class="mv3-ax" text-anchor="middle">+82</text><text x="294.7" y="246" class="mv3-ax" text-anchor="middle">12/2</text><rect x="321.8" y="38.4" width="22.2" height="189.6" rx="2" class="mv3-bar"/><text x="332.9" y="32.4" class="mv3-ax" text-anchor="middle">+237</text><text x="332.9" y="246" class="mv3-ax" text-anchor="middle">12/3</text></svg>
+          </div>
+        </div>
+        <div class="mv3-charts" data-mv3block="size1" hidden>
+          <div class="panel mv3-chartpanel">
+            <h3>Equity curve — cumulative net P&amp;L</h3>
+            <p class="sub">Trade by trade, the way the tester fills it in. The curve barely dips — the entire max drawdown is one trade, −$30.20.</p>
+            <svg class="mv3-svg" viewBox="0 0 720 252" role="img" aria-label="Equity curve, cumulative net P&amp;L by trade, ending at +$665.80"><line x1="46" y1="228.0" x2="646" y2="228.0" class="mv3-grid"/><text x="40" y="231.0" class="mv3-ax" text-anchor="end">$0</text><line x1="46" y1="185.2" x2="646" y2="185.2" class="mv3-grid"/><text x="40" y="188.2" class="mv3-ax" text-anchor="end">$150</text><line x1="46" y1="142.4" x2="646" y2="142.4" class="mv3-grid"/><text x="40" y="145.4" class="mv3-ax" text-anchor="end">$300</text><line x1="46" y1="99.6" x2="646" y2="99.6" class="mv3-grid"/><text x="40" y="102.6" class="mv3-ax" text-anchor="end">$450</text><line x1="46" y1="56.8" x2="646" y2="56.8" class="mv3-grid"/><text x="40" y="59.8" class="mv3-ax" text-anchor="end">$600</text><line x1="46" y1="14.0" x2="646" y2="14.0" class="mv3-grid"/><text x="40" y="17.0" class="mv3-ax" text-anchor="end">$750</text><line x1="46" y1="228.0" x2="646" y2="228.0" class="mv3-zero"/><polygon class="mv3-area" points="46,228.0 46.0,228.0 55.8,225.1 65.7,222.1 75.5,219.2 85.3,216.2 95.2,213.3 105.0,210.4 114.9,207.4 124.7,204.5 134.5,201.5 144.4,198.6 154.2,195.7 164.0,192.7 173.9,201.3 183.7,198.4 193.5,195.5 203.4,192.5 213.2,201.2 223.0,164.0 232.9,126.8 242.7,123.9 252.6,120.9 262.4,118.0 272.2,115.0 282.1,112.1 291.9,109.2 301.7,106.2 311.6,103.3 321.4,100.3 331.2,97.4 341.1,94.5 350.9,91.5 360.8,88.6 370.6,85.6 380.4,82.7 390.3,79.8 400.1,88.4 409.9,85.4 419.8,82.5 429.6,79.6 439.4,76.6 449.3,73.7 459.1,82.3 469.0,79.4 478.8,76.4 488.6,73.5 498.5,82.1 508.3,79.2 518.1,76.2 528.0,73.3 537.8,70.4 547.6,67.4 557.5,64.5 567.3,61.5 577.1,58.6 587.0,55.7 596.8,52.7 606.7,49.8 616.5,46.8 626.3,43.9 636.2,41.0 646.0,38.0 646.0,228.0"/><polyline class="mv3-line" points="46.0,228.0 55.8,225.1 65.7,222.1 75.5,219.2 85.3,216.2 95.2,213.3 105.0,210.4 114.9,207.4 124.7,204.5 134.5,201.5 144.4,198.6 154.2,195.7 164.0,192.7 173.9,201.3 183.7,198.4 193.5,195.5 203.4,192.5 213.2,201.2 223.0,164.0 232.9,126.8 242.7,123.9 252.6,120.9 262.4,118.0 272.2,115.0 282.1,112.1 291.9,109.2 301.7,106.2 311.6,103.3 321.4,100.3 331.2,97.4 341.1,94.5 350.9,91.5 360.8,88.6 370.6,85.6 380.4,82.7 390.3,79.8 400.1,88.4 409.9,85.4 419.8,82.5 429.6,79.6 439.4,76.6 449.3,73.7 459.1,82.3 469.0,79.4 478.8,76.4 488.6,73.5 498.5,82.1 508.3,79.2 518.1,76.2 528.0,73.3 537.8,70.4 547.6,67.4 557.5,64.5 567.3,61.5 577.1,58.6 587.0,55.7 596.8,52.7 606.7,49.8 616.5,46.8 626.3,43.9 636.2,41.0 646.0,38.0"/><text x="46.0" y="246" class="mv3-ax">Nov 23</text><text x="114.9" y="246" class="mv3-ax">Nov 24</text><text x="154.2" y="246" class="mv3-ax">Nov 25</text><text x="232.9" y="246" class="mv3-ax">Nov 26</text><text x="272.2" y="246" class="mv3-ax">Nov 27</text><text x="331.2" y="246" class="mv3-ax">Nov 30</text><text x="400.1" y="246" class="mv3-ax">Dec 1</text><text x="498.5" y="246" class="mv3-ax">Dec 2</text><text x="557.5" y="246" class="mv3-ax">Dec 3</text><circle cx="646.0" cy="38.0" r="3.5" class="mv3-dot"/><text x="655.0" y="42.0" class="mv3-end">+$665.80</text></svg>
+          </div>
+          <div class="panel mv3-chartpanel">
+            <h3>Net P&amp;L by day</h3>
+            <p class="sub">Nine trading days, nine green bars. Best day Nov 25, +$241.40.</p>
+            <svg class="mv3-svg" viewBox="0 0 360 252" role="img" aria-label="Net P&amp;L by day, 9 trading days, every day green, best day +$241.40"><line x1="8" y1="228" x2="352" y2="228" class="mv3-zero"/><rect x="16.0" y="167.7" width="22.2" height="60.3" rx="2" class="mv3-bar"/><text x="27.1" y="161.7" class="mv3-ax" text-anchor="middle">+72</text><text x="27.1" y="246" class="mv3-ax" text-anchor="middle">11/23</text><rect x="54.2" y="193.5" width="22.2" height="34.5" rx="2" class="mv3-bar"/><text x="65.3" y="187.5" class="mv3-ax" text-anchor="middle">+41</text><text x="65.3" y="246" class="mv3-ax" text-anchor="middle">11/24</text><rect x="92.5" y="26.0" width="22.2" height="202.0" rx="2" class="mv3-bar"/><text x="103.6" y="20.0" class="mv3-ax" text-anchor="middle">+241</text><text x="103.6" y="246" class="mv3-ax" text-anchor="middle">11/25</text><rect x="130.7" y="193.5" width="22.2" height="34.5" rx="2" class="mv3-bar"/><text x="141.8" y="187.5" class="mv3-ax" text-anchor="middle">+41</text><text x="141.8" y="246" class="mv3-ax" text-anchor="middle">11/26</text><rect x="168.9" y="176.3" width="22.2" height="51.7" rx="2" class="mv3-bar"/><text x="180.0" y="170.3" class="mv3-ax" text-anchor="middle">+62</text><text x="180.0" y="246" class="mv3-ax" text-anchor="middle">11/27</text><rect x="207.1" y="201.6" width="22.2" height="26.4" rx="2" class="mv3-bar"/><text x="218.2" y="195.6" class="mv3-ax" text-anchor="middle">+32</text><text x="218.2" y="246" class="mv3-ax" text-anchor="middle">11/30</text><rect x="245.4" y="209.6" width="22.2" height="18.4" rx="2" class="mv3-bar"/><text x="256.4" y="203.6" class="mv3-ax" text-anchor="middle">+22</text><text x="256.4" y="246" class="mv3-ax" text-anchor="middle">12/1</text><rect x="283.6" y="176.3" width="22.2" height="51.7" rx="2" class="mv3-bar"/><text x="294.7" y="170.3" class="mv3-ax" text-anchor="middle">+62</text><text x="294.7" y="246" class="mv3-ax" text-anchor="middle">12/2</text><rect x="321.8" y="150.4" width="22.2" height="77.6" rx="2" class="mv3-bar"/><text x="332.9" y="144.4" class="mv3-ax" text-anchor="middle">+93</text><text x="332.9" y="246" class="mv3-ax" text-anchor="middle">12/3</text></svg>
+          </div>
+        </div>
+        <div class="mv3-charts mv3-row2">
+          <div class="panel">
+            <h3>Legs — where the money came from</h3>
+            <p class="sub">Net P&amp;L per leg across the 61 trades. Bar length is net against the biggest leg.</p>
+            <div data-mv3block="asrun"><div class="mv3-leg"><div class="mv3-leghead"><span class="mv3-legname">PDH Reject</span><span class="mv3-legnet pos">+$453.20</span></div><div class="mv3-legtrack"><i style="width:84.0%"></i></div><div class="mv3-legmeta">10 trades · 10–0 · win rate 100.0% · profit factor no losses · avg win +$45.32</div></div><div class="mv3-leg"><div class="mv3-leghead"><span class="mv3-legname">Parabola</span><span class="mv3-legnet pos">+$539.80</span></div><div class="mv3-legtrack"><i style="width:100.0%"></i></div><div class="mv3-legmeta">49 trades · 44–5 · win rate 89.8% · profit factor 3.98 · avg win +$16.39</div></div><div class="mv3-leg"><div class="mv3-leghead"><span class="mv3-legname">PDL Reclaim</span><span class="mv3-legnet pos">+$260.60</span></div><div class="mv3-legtrack"><i style="width:48.3%"></i></div><div class="mv3-legmeta">2 trades · 2–0 · win rate 100.0% · profit factor no losses · avg win +$130.30</div></div></div>
+            <div data-mv3block="size1" hidden><div class="mv3-leg"><div class="mv3-leghead"><span class="mv3-legname">PDH Reject</span><span class="mv3-legnet pos">+$103.00</span></div><div class="mv3-legtrack"><i style="width:34.1%"></i></div><div class="mv3-legmeta">10 trades · 10–0 · win rate 100.0% · profit factor no losses · avg win +$10.30</div></div><div class="mv3-leg"><div class="mv3-leghead"><span class="mv3-legname">Parabola</span><span class="mv3-legnet pos">+$302.20</span></div><div class="mv3-legtrack"><i style="width:100.0%"></i></div><div class="mv3-legmeta">49 trades · 44–5 · win rate 89.8% · profit factor 3.00 · avg win +$10.30</div></div><div class="mv3-leg"><div class="mv3-leghead"><span class="mv3-legname">PDL Reclaim</span><span class="mv3-legnet pos">+$260.60</span></div><div class="mv3-legtrack"><i style="width:86.2%"></i></div><div class="mv3-legmeta">2 trades · 2–0 · win rate 100.0% · profit factor no losses · avg win +$130.30</div></div></div>
+          </div>
+          <div class="panel">
+            <h3>Monte Carlo — fresh 50K account</h3>
+            <p class="sub">10,000 shuffled paths of these 61 trades at size 1: start $50,000, $2,000 trailing drawdown, $53,000 target, 60-day cap.</p>
+            <div class="stats mv3-mcstats">
+              <div class="stat"><div class="k">Pass · raw</div><div class="v pos">100.0%</div></div>
+              <div class="stat"><div class="k">Pass · measured friction $2.24/trade</div><div class="v pos">86.9%</div></div>
+              <div class="stat"><div class="k">The bar to clear</div><div class="v">85% — cleared</div></div>
+              <div class="stat"><div class="k">Ruin</div><div class="v">0.0%</div></div>
+              <div class="stat"><div class="k">Median days to pass</div><div class="v">50</div></div>
+              <div class="stat"><div class="k">Backtest exam bar</div><div class="v pos">PASS</div></div>
+            </div>
+            <p class="note">Exam bar passes on all four lines at size 1 — net, profit factor, win rate, and largest loss −$30.20 against the $31.10 limit. At a harsher $10/trade friction the same paths time out instead of passing (0.0%) — the 86.9% uses the $2.24/trade the fills actually measured on Dec 3.</p>
+          </div>
+        </div>
+        <div class="mv3-logrow">
+        <div class="panel mv3-logpanel">
+          <h3>Trade log — all 61 trades</h3>
+          <p class="sub">Every trade the tester took, in order. Times are entry times, ET. Scroll the log — wins in green, the five losses in red.</p>
+          <div class="mv3-scroll" id="mv3-trades">
+            <table class="mv3-table">
+              <thead><tr><th>#</th><th>Date</th><th class="mv3-time">In</th><th>Leg</th><th>Side</th><th class="mv3-qty">Qty</th><th class="mv3-px">Entry</th><th class="mv3-px">Exit</th><th class="mv3-pnl">Net P&amp;L</th></tr></thead>
+              <tbody><tr><td class="mv3-num">1</td><td>Nov 23</td><td class="mv3-px mv3-time">09:42</td><td>PDH Reject</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">26,585.00</td><td class="mv3-px">26,579.25</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">2</td><td>Nov 23</td><td class="mv3-px mv3-time">09:47</td><td>PDH Reject</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">26,546.25</td><td class="mv3-px">26,540.50</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">3</td><td>Nov 23</td><td class="mv3-px mv3-time">09:51</td><td>PDH Reject</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">26,559.00</td><td class="mv3-px">26,553.25</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">4</td><td>Nov 23</td><td class="mv3-px mv3-time">10:41</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,995.75</td><td class="mv3-px">26,990.00</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">5</td><td>Nov 23</td><td class="mv3-px mv3-time">12:36</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,861.00</td><td class="mv3-px">26,855.25</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">6</td><td>Nov 23</td><td class="mv3-px mv3-time">12:57</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,798.25</td><td class="mv3-px">26,792.50</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">7</td><td>Nov 23</td><td class="mv3-px mv3-time">14:07</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,843.50</td><td class="mv3-px">26,837.75</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">8</td><td>Nov 24</td><td class="mv3-px mv3-time">10:17</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">26,284.00</td><td class="mv3-px">26,278.25</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">9</td><td>Nov 24</td><td class="mv3-px mv3-time">13:18</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,295.50</td><td class="mv3-px">26,289.75</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">10</td><td>Nov 24</td><td class="mv3-px mv3-time">13:28</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,315.00</td><td class="mv3-px">26,309.25</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">11</td><td>Nov 24</td><td class="mv3-px mv3-time">13:36</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,321.25</td><td class="mv3-px">26,315.50</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">12</td><td>Nov 25</td><td class="mv3-px mv3-time">10:00</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">25,395.25</td><td class="mv3-px">25,389.50</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">13</td><td>Nov 25</td><td class="mv3-px mv3-time">10:07</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">25,399.00</td><td class="mv3-px">25,413.50</td><td class="mv3-pnl c-a neg">-$60.40</td><td class="mv3-pnl c-s neg">-$30.20</td></tr><tr><td class="mv3-num">14</td><td>Nov 25</td><td class="mv3-px mv3-time">10:38</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">25,239.75</td><td class="mv3-px">25,234.00</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">15</td><td>Nov 25</td><td class="mv3-px mv3-time">10:54</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">25,168.75</td><td class="mv3-px">25,163.00</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">16</td><td>Nov 25</td><td class="mv3-px mv3-time">10:57</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">25,177.25</td><td class="mv3-px">25,171.50</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">17</td><td>Nov 25</td><td class="mv3-px mv3-time">12:47</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">25,684.50</td><td class="mv3-px">25,699.00</td><td class="mv3-pnl c-a neg">-$30.20</td><td class="mv3-pnl c-s neg">-$30.20</td></tr><tr><td class="mv3-num">18</td><td>Nov 25</td><td class="mv3-px mv3-time">13:45</td><td>PDL Reclaim</td><td><span class="mv3-side long">LONG</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,012.00</td><td class="mv3-px">26,077.75</td><td class="mv3-pnl c-a pos">+$130.30</td><td class="mv3-pnl c-s pos">+$130.30</td></tr><tr><td class="mv3-num">19</td><td>Nov 25</td><td class="mv3-px mv3-time">14:00</td><td>PDL Reclaim</td><td><span class="mv3-side long">LONG</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,012.50</td><td class="mv3-px">26,078.25</td><td class="mv3-pnl c-a pos">+$130.30</td><td class="mv3-pnl c-s pos">+$130.30</td></tr><tr><td class="mv3-num">20</td><td>Nov 26</td><td class="mv3-px mv3-time">10:01</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">26,294.50</td><td class="mv3-px">26,288.75</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">21</td><td>Nov 26</td><td class="mv3-px mv3-time">10:30</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">26,276.50</td><td class="mv3-px">26,270.75</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">22</td><td>Nov 26</td><td class="mv3-px mv3-time">12:39</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,226.50</td><td class="mv3-px">26,220.75</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">23</td><td>Nov 26</td><td class="mv3-px mv3-time">12:56</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">26,223.50</td><td class="mv3-px">26,217.75</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">24</td><td>Nov 27</td><td class="mv3-px mv3-time">09:45</td><td>PDH Reject</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">4</td><td class="mv3-px">26,330.50</td><td class="mv3-px">26,324.75</td><td class="mv3-pnl c-a pos">+$41.20</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">25</td><td>Nov 27</td><td class="mv3-px mv3-time">09:53</td><td>PDH Reject</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">4</td><td class="mv3-px">26,302.50</td><td class="mv3-px">26,296.75</td><td class="mv3-pnl c-a pos">+$41.20</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">26</td><td>Nov 27</td><td class="mv3-px mv3-time">09:56</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">26,296.00</td><td class="mv3-px">26,290.25</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">27</td><td>Nov 27</td><td class="mv3-px mv3-time">10:28</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">26,393.00</td><td class="mv3-px">26,387.25</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">28</td><td>Nov 27</td><td class="mv3-px mv3-time">10:41</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">26,537.25</td><td class="mv3-px">26,531.50</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">29</td><td>Nov 27</td><td class="mv3-px mv3-time">10:49</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">26,538.25</td><td class="mv3-px">26,532.50</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">30</td><td>Nov 30</td><td class="mv3-px mv3-time">09:51</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">2</td><td class="mv3-px">27,024.50</td><td class="mv3-px">27,018.75</td><td class="mv3-pnl c-a pos">+$20.60</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">31</td><td>Nov 30</td><td class="mv3-px mv3-time">10:41</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">3</td><td class="mv3-px">26,997.00</td><td class="mv3-px">26,991.25</td><td class="mv3-pnl c-a pos">+$30.90</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">32</td><td>Nov 30</td><td class="mv3-px mv3-time">10:58</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">3</td><td class="mv3-px">27,052.25</td><td class="mv3-px">27,046.50</td><td class="mv3-pnl c-a pos">+$30.90</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">33</td><td>Nov 30</td><td class="mv3-px mv3-time">13:12</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,164.75</td><td class="mv3-px">27,159.00</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">34</td><td>Nov 30</td><td class="mv3-px mv3-time">13:22</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,204.25</td><td class="mv3-px">27,198.50</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">35</td><td>Nov 30</td><td class="mv3-px mv3-time">13:45</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,147.00</td><td class="mv3-px">27,141.25</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">36</td><td>Nov 30</td><td class="mv3-px mv3-time">14:15</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,143.00</td><td class="mv3-px">27,157.50</td><td class="mv3-pnl c-a neg">-$30.20</td><td class="mv3-pnl c-s neg">-$30.20</td></tr><tr><td class="mv3-num">37</td><td>Dec 1</td><td class="mv3-px mv3-time">10:00</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">3</td><td class="mv3-px">27,345.25</td><td class="mv3-px">27,339.50</td><td class="mv3-pnl c-a pos">+$30.90</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">38</td><td>Dec 1</td><td class="mv3-px mv3-time">10:13</td><td>PDH Reject</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">6</td><td class="mv3-px">27,235.50</td><td class="mv3-px">27,229.75</td><td class="mv3-pnl c-a pos">+$61.80</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">39</td><td>Dec 1</td><td class="mv3-px mv3-time">10:19</td><td>PDH Reject</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">6</td><td class="mv3-px">27,223.75</td><td class="mv3-px">27,218.00</td><td class="mv3-pnl c-a pos">+$61.80</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">40</td><td>Dec 1</td><td class="mv3-px mv3-time">10:23</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">3</td><td class="mv3-px">27,212.25</td><td class="mv3-px">27,206.50</td><td class="mv3-pnl c-a pos">+$30.90</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">41</td><td>Dec 1</td><td class="mv3-px mv3-time">10:28</td><td>PDH Reject</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">6</td><td class="mv3-px">27,233.00</td><td class="mv3-px">27,227.25</td><td class="mv3-pnl c-a pos">+$61.80</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">42</td><td>Dec 1</td><td class="mv3-px mv3-time">12:34</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,440.00</td><td class="mv3-px">27,454.50</td><td class="mv3-pnl c-a neg">-$30.20</td><td class="mv3-pnl c-s neg">-$30.20</td></tr><tr><td class="mv3-num">43</td><td>Dec 1</td><td class="mv3-px mv3-time">12:55</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,494.25</td><td class="mv3-px">27,488.50</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">44</td><td>Dec 1</td><td class="mv3-px mv3-time">13:12</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,463.50</td><td class="mv3-px">27,457.75</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">45</td><td>Dec 1</td><td class="mv3-px mv3-time">13:20</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,471.25</td><td class="mv3-px">27,465.50</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">46</td><td>Dec 1</td><td class="mv3-px mv3-time">13:34</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,468.00</td><td class="mv3-px">27,482.50</td><td class="mv3-pnl c-a neg">-$30.20</td><td class="mv3-pnl c-s neg">-$30.20</td></tr><tr><td class="mv3-num">47</td><td>Dec 2</td><td class="mv3-px mv3-time">10:39</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">3</td><td class="mv3-px">27,299.50</td><td class="mv3-px">27,293.75</td><td class="mv3-pnl c-a pos">+$30.90</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">48</td><td>Dec 2</td><td class="mv3-px mv3-time">13:00</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,489.00</td><td class="mv3-px">27,483.25</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">49</td><td>Dec 2</td><td class="mv3-px mv3-time">13:23</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,510.00</td><td class="mv3-px">27,504.25</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">50</td><td>Dec 2</td><td class="mv3-px mv3-time">13:46</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,469.00</td><td class="mv3-px">27,463.25</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">51</td><td>Dec 2</td><td class="mv3-px mv3-time">13:55</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,478.50</td><td class="mv3-px">27,472.75</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">52</td><td>Dec 2</td><td class="mv3-px mv3-time">14:10</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,496.25</td><td class="mv3-px">27,490.50</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">53</td><td>Dec 3</td><td class="mv3-px mv3-time">10:19</td><td>PDH Reject</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">6</td><td class="mv3-px">27,523.50</td><td class="mv3-px">27,517.75</td><td class="mv3-pnl c-a pos">+$61.80</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">54</td><td>Dec 3</td><td class="mv3-px mv3-time">10:22</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">3</td><td class="mv3-px">27,488.75</td><td class="mv3-px">27,483.00</td><td class="mv3-pnl c-a pos">+$30.90</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">55</td><td>Dec 3</td><td class="mv3-px mv3-time">10:35</td><td>PDH Reject</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">6</td><td class="mv3-px">27,549.75</td><td class="mv3-px">27,544.00</td><td class="mv3-pnl c-a pos">+$61.80</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">56</td><td>Dec 3</td><td class="mv3-px mv3-time">10:46</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">3</td><td class="mv3-px">27,524.75</td><td class="mv3-px">27,519.00</td><td class="mv3-pnl c-a pos">+$30.90</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">57</td><td>Dec 3</td><td class="mv3-px mv3-time">12:38</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,723.00</td><td class="mv3-px">27,717.25</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">58</td><td>Dec 3</td><td class="mv3-px mv3-time">13:08</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,696.50</td><td class="mv3-px">27,690.75</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">59</td><td>Dec 3</td><td class="mv3-px mv3-time">13:28</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,637.00</td><td class="mv3-px">27,631.25</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">60</td><td>Dec 3</td><td class="mv3-px mv3-time">14:09</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,610.25</td><td class="mv3-px">27,604.50</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr><tr><td class="mv3-num">61</td><td>Dec 3</td><td class="mv3-px mv3-time">14:22</td><td>Parabola</td><td><span class="mv3-side short">SHORT</span></td><td class="mv3-qty">1</td><td class="mv3-px">27,624.75</td><td class="mv3-px">27,619.00</td><td class="mv3-pnl c-a pos">+$10.30</td><td class="mv3-pnl c-s pos">+$10.30</td></tr></tbody>
+            </table>
+          </div>
+          <p class="note"><b>Backtest only — not live trading.</b> No live alerts exist for Master v3; live tracking starts when the fresh account runs it. Source: TradingView strategy tester export, Dec 3, 2026.</p>
+        </div>
+        </div>
+      </section>
+      </div>
       <!-- ================= TRADING PROGRESS ================= -->
       <div role="tabpanel" id="panel-progress" aria-labelledby="tab-progress" hidden>
       <section>
         <div class="sec-head">
-          <span class="sec-idx">02</span>
+          <span class="sec-idx">03</span>
           <h2>Trading Progress</h2>
           <span class="stamp" id="progress-stamp">each panel stamps its own source below</span>
         </div>
@@ -1551,7 +1918,7 @@
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> FUTUREZ gets its own particle corpus — the same living brain as the big stage, tuned to this space: the FUTUREZ cluster burns orange at the front of the brain while the other six spaces dim around it, and every dot keeps drifting in its own tiny orbit, so a deep zoom opens into a micro-universe. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The eval underneath hasn't moved: $14.74 of room, size 1, alerts OFF, and one stop-out still ends it.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — drag to orbit · scroll to zoom.</div>
+            <p class="model-purpose"><b>What it does:</b> FUTUREZ gets its own particle corpus — the same living brain as the big stage, tuned to this space: the FUTUREZ cluster burns orange at the front of the brain while the other six spaces dim around it, and every dot keeps drifting in its own tiny orbit, so a deep zoom opens into a micro-universe. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The eval underneath hasn't moved: $14.74 of room, size 1, alerts OFF, and one stop-out still ends it.</p><div class="model-out" data-out><span class="dim">Form:</span> Clock — drag to orbit · scroll to zoom.</div>
             <div class="stats">
               <div class="stat"><div class="k">Balance</div><div class="v">$48,129.10</div></div>
               <div class="stat"><div class="k">Room left</div><div class="v" style="color:var(--red)">$14.74</div></div>
@@ -1577,7 +1944,7 @@
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> BANKZ gets its own particle corpus — the desk's brain with the BANKZ cluster lit yellow, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The lanes themselves are unchanged and their records stand below: closes toward the 15-close exam, bankrolls, and the Fee-velocity stall count.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — drag to orbit · scroll to zoom.</div>
+            <p class="model-purpose"><b>What it does:</b> BANKZ gets its own particle corpus — the desk's brain with the BANKZ cluster lit yellow, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The lanes themselves are unchanged and their records stand below: closes toward the 15-close exam, bankrolls, and the Fee-velocity stall count.</p><div class="model-out" data-out><span class="dim">Form:</span> Clock — drag to orbit · scroll to zoom.</div>
             <div class="lane-row">
               <div class="lh"><span class="lname">L1</span><span class="lnet neg">-$38.01</span></div>
               <div class="lmeta">13 / 15 closes · bankroll $211.99</div>
@@ -1605,7 +1972,7 @@
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> PLUGG gets its own particle corpus — and because PLUGG's 304 scored records dwarf every other space, its green cluster is the biggest thing in the brain, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — drag to orbit · scroll to zoom.</div>
+            <p class="model-purpose"><b>What it does:</b> PLUGG gets its own particle corpus — and because PLUGG's 304 scored records dwarf every other space, its green cluster is the biggest thing in the brain, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter.</p><div class="model-out" data-out><span class="dim">Form:</span> Clock — drag to orbit · scroll to zoom.</div>
             <div class="stats">
               <div class="stat"><div class="k">Scored</div><div class="v" id="plugg-scored">304</div></div>
               <div class="stat"><div class="k">Record</div><div class="v" id="plugg-record">187–117</div></div>
@@ -1627,7 +1994,7 @@
               <span class="model-live"><i></i>RENDER</span>
               <button class="expand-btn" type="button" aria-label="Expand this model to full frame">⤢ Expand</button>
             </div>
-            <p class="model-purpose"><b>What it does:</b> Hummingbot gets its own particle corpus — the desk's brain with the Hummingbot cluster lit cyan, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The lane itself is stale since Oct 26, so the cluster is its history, not a live feed — the record below is the real one.</p><div class="model-out" data-out><span class="dim">Form:</span> Brain — drag to orbit · scroll to zoom.</div>
+            <p class="model-purpose"><b>What it does:</b> Hummingbot gets its own particle corpus — the desk's brain with the Hummingbot cluster lit cyan, every dot drifting in its own tiny orbit. <b>Drag</b> to orbit it; <b>watch it</b> reshape itself through all fourteen forms — brain, wheel, spheres, chord, clock, calendar, columns, pillars, hexstar, starburst, treemap, timeline, graph and scatter. The lane itself is stale since Oct 26, so the cluster is its history, not a live feed — the record below is the real one.</p><div class="model-out" data-out><span class="dim">Form:</span> Clock — drag to orbit · scroll to zoom.</div>
             <div class="stats">
               <div class="stat"><div class="k">Trades</div><div class="v" id="hb-trades">29</div></div>
               <div class="stat"><div class="k">Net P&amp;L</div><div class="v neg" id="hb-net">-$0.34 <small>USDT</small></div></div>
@@ -1647,7 +2014,7 @@
       <div role="tabpanel" id="panel-crew" aria-labelledby="tab-crew" hidden>
       <section>
         <div class="sec-head">
-          <span class="sec-idx">03</span>
+          <span class="sec-idx">04</span>
           <h2>The Crew — VPS Agents</h2>
           <span class="badge off" id="crew-badge">FEED: CHECKING…</span>
           <span class="stamp" id="crew-stamp">crew feed: not checked yet</span>
@@ -1760,7 +2127,7 @@
       <div role="tabpanel" id="panel-ideas" aria-labelledby="tab-ideas" hidden>
       <section>
         <div class="sec-head">
-          <span class="sec-idx">04</span>
+          <span class="sec-idx">05</span>
           <h2>New Ideas Board</h2>
           <span class="badge bt">ALL BACKTEST</span>
           <span class="stamp">nothing here is live · nothing here is proof</span>
@@ -3176,7 +3543,7 @@
           m.pts = pts; m.pairs = pairs; m.fires = [];
         }
         if (m.type === "corpus"){
-          m.form = "brain"; m.nature = "pulse"; m.range = "all"; m.order = "size";
+          m.form = "clock"; m.nature = "pulse"; m.range = "all"; m.order = "size";
           m.hl = canvas.hasAttribute("data-hl") ? parseInt(canvas.getAttribute("data-hl"), 10) : -1;
           m.showColour = true; m.showLinks = true; m.showLabels = true; m.spread = 1;
           /* fluidity state: the field is alive before any input — a slow
@@ -5629,7 +5996,7 @@
          One section at a time. Switching refits the canvas models in the
          newly shown panel — a hidden canvas has no size, so without the
          refit the models in progress / crew would stay blank. */
-      var TAB_ORDER = ["board", "progress", "crew", "ideas"];
+      var TAB_ORDER = ["board", "master", "progress", "crew", "ideas"];
       function showTab(name, focus){
         TAB_ORDER.forEach(function(t){
           var btn = document.getElementById("tab-" + t);
@@ -5658,7 +6025,7 @@
         }
       })();
 
-      /* number keys 1–4 jump between tabs (unless typing in a field) */
+      /* number keys 1–5 jump between tabs (unless typing in a field) */
       document.addEventListener("keydown", function(ev){
         var t = ev.target;
         if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
@@ -6899,6 +7266,7 @@
         ];
         var TABS_ASK = [
           ["board", ["games tab", "board tab"]],
+          ["master", ["master v3", "master", "v3", "futures bot", "the bot"]],
           ["progress", ["progress", "trading progress"]],
           ["crew", ["crew", "agents", "vps"]],
           ["ideas", ["ideas", "idea", "exam", "bench"]]
@@ -7562,6 +7930,47 @@
           openStage = function(src, btn){ origOpen(src, btn); setTimeout(syncStageControls, 0); setTimeout(syncStageControls, 150); };
         }
         syncStageControls();
+      })();
+    </script>
+    <script>
+      /* ---------- Master v3: as-run / size-1 toggle ----------
+         Both result sets are baked in from the TradingView tester
+         export; the toggle only shows one set at a time. */
+      (function(){
+        var notes = {
+          asrun: "Exactly as the TradingView tester printed it — auto-scale sizing and all.",
+          size1: "Every trade rescaled to 1 contract — the size the fresh account runs until room \u2265 $100."
+        };
+        var bA = document.getElementById("mv3-btn-asrun");
+        var bS = document.getElementById("mv3-btn-size1");
+        var note = document.getElementById("mv3-modenote");
+        var tbl = document.querySelector(".mv3-table");
+        if (!bA || !bS) return;
+        function setMode(mode){
+          var blocks = document.querySelectorAll("[data-mv3block]");
+          for (var i = 0; i < blocks.length; i++)
+            blocks[i].hidden = blocks[i].getAttribute("data-mv3block") !== mode;
+          bA.setAttribute("aria-pressed", mode === "asrun" ? "true" : "false");
+          bS.setAttribute("aria-pressed", mode === "size1" ? "true" : "false");
+          if (note) note.textContent = notes[mode];
+          if (tbl) tbl.classList.toggle("mode-size1", mode === "size1");
+        }
+        bA.addEventListener("click", function(){ setMode("asrun"); });
+        bS.addEventListener("click", function(){ setMode("size1"); });
+      })();
+    </script>
+    <script>
+      /* P&L strip shortcut: jump straight to the Master v3 tab. */
+      (function(){
+        var btn = document.getElementById("pnl-goto-mv3");
+        var tab = document.getElementById("tab-master");
+        if (!btn || !tab) return;
+        btn.addEventListener("click", function(){
+          tab.click();
+          var panel = document.getElementById("panel-master");
+          var target = panel || tab;
+          setTimeout(function(){ target.scrollIntoView({ block:"start", behavior:"smooth" }); }, 60);
+        });
       })();
     </script>
   </body>
